@@ -79,7 +79,7 @@ const DIRECTORY = /bamgoodtime\.com\/(clubs|mahjong-clubs)|bambuddies|orderofthe
 const cities = q(`SELECT name, state, slug, published FROM City`);
 const cityByKey = new Map(cities.map((c) => [`${c.name.toLowerCase()}|${c.state}`, c]));
 const owners = [
-  ...q(`SELECT x.slug, x.name, x.website, x.sourceUrl, x.status, c.name AS city, c.state, c.slug AS citySlug, 'club' AS type FROM Club x JOIN City c ON c.id = x.cityId`),
+  ...q(`SELECT x.slug, x.name, x.address, x.website, x.sourceUrl, x.status, c.name AS city, c.state, c.slug AS citySlug, 'club' AS type FROM Club x JOIN City c ON c.id = x.cityId`),
   ...q(`SELECT x.slug, x.name, x.website, x.sourceUrl, x.status, c.name AS city, c.state, c.slug AS citySlug, 'instructor' AS type FROM Instructor x JOIN City c ON c.id = x.cityId`),
 ];
 const byHost = new Map(), byName = new Map();
@@ -88,6 +88,20 @@ for (const o of owners) {
   const k = `${o.type}|${norm(o.name)}`;
   if (norm(o.name) && !byName.has(k)) byName.set(k, o);
 }
+// A street address as "<number> <first street word> <state>" ("115 E. Prospect Avenue, Danville, CA" -> "115 prospect ca"): the same place written two ways
+const DIR = /^(n|s|e|w|ne|nw|se|sw|north|south|east|west)$/;
+const addrKey = (addr, state) => {
+  const m = String(addr ?? "").match(/\b(\d{1,6})\s+([A-Za-z0-9.'’ -]+?)(?:,|$)/);
+  if (!m) return null;
+  const w = m[2].toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((x) => x && !DIR.test(x))[0];
+  return w && state ? `${m[1]} ${w} ${state}` : null;
+};
+// "City, ST" at the end of an address, as the page prints it
+const addrCity = (addr) => { const m = String(addr ?? "").match(/,\s*([A-Za-z.' -]+?),?\s+([A-Z]{2})\b(?:\s+\d{5}(?:-\d{4})?)?\s*$/); return m ? { city: m[1].trim(), state: m[2] } : null; };
+const tokens = (s) => new Set(norm(s).split(" ").filter((w) => w.length > 2 && !/^(and|for|play|open|class|classes|lessons?|american|beginner|intro|introduction|program|center|library|public|senior|community|games?)$/.test(w)));
+const similar = (a, b) => { const A = tokens(a), B = tokens(b); if (!A.size || !B.size) return false; let n = 0; for (const w of A) if (B.has(w)) n++; return n >= 2 && n / Math.min(A.size, B.size) >= 0.6; };
+const byAddr = new Map();
+for (const o of owners) { const k = o.type === "club" ? addrKey(o.address, o.state) : null; if (k && !byAddr.has(k)) byAddr.set(k, o); }
 const dbEvents = new Set(q(`SELECT lower(coalesce(c.name, i.name, '')) AS owner, e.eventDate AS d, coalesce(e.startTime, '') AS t FROM Event e LEFT JOIN Club c ON c.id = e.clubId LEFT JOIN Instructor i ON i.id = e.instructorId WHERE e.eventDate >= date('now', '-1 day')`).map((e) => `${norm(e.owner)}|${e.d}|${e.t}`));
 
 const skipList = existsSync("data/promote-skip.txt") ? readFileSync("data/promote-skip.txt", "utf8").split("\n").map((l) => l.trim().toLowerCase()).filter((l) => l && !l.startsWith("#")) : [];
@@ -111,9 +125,12 @@ for (const type of ["club", "instructor"]) {
     const status = (r.status ?? "").toUpperCase();
     const text = [r.description, r.notes, r.schedule].filter(Boolean).join(" ");
     const site = [r.website, r.source_url].find((u) => u && /^https?:\/\//.test(u) && !DIRECTORY.test(u));
-    const match = byHost.get(`${type}|${hostOf(r.website)}`) ?? byHost.get(`${type}|${hostOf(r.source_url)}`) ?? byName.get(`${type}|${norm(r.name)}`);
+    let match = byHost.get(`${type}|${hostOf(r.website)}`) ?? byHost.get(`${type}|${hostOf(r.source_url)}`) ?? byName.get(`${type}|${norm(r.name)}`);
+    let matchHow = "";
+    if (!match && type === "club") { const o = byAddr.get(addrKey(r.address, r.state)); if (o && similar(o.name, r.name) || o && o.city.toLowerCase() === String(r.city).toLowerCase()) { match = o; matchHow = "same address"; } }
+    if (!match) { const o = owners.find((x) => x.type === type && x.state === r.state && x.city.toLowerCase() === String(r.city ?? "").toLowerCase() && similar(x.name, r.name)); if (o) { match = o; matchHow = "similar name"; } }
     const city = cityByKey.get(`${(r.city ?? "").toLowerCase()}|${r.state}`);
-    const row = { type, run: r._run, name: r.name, city: r.city, state: r.state, status, match, cityKnown: !!city, why: [], raw: r, site, text };
+    const row = { type, matchHow, run: r._run, name: r.name, city: r.city, state: r.state, status, match, cityKnown: !!city, why: [], raw: r, site, text };
     if (dupNames.has(norm(r.name)) && !match) row.cls = "DUP-OF";
     else if (status !== "ACTIVE") {
       if (status === "INACTIVE") row.cls = match && match.status !== "INACTIVE" ? "RETIRE" : "SKIP";
@@ -153,7 +170,8 @@ for (const type of ["club", "instructor"]) {
   const rank = { SAME: 9, PROMOTE: 0, NEW: 0, HOLD: 1, RETIRE: 2, LEAD: 3, KNOWN: 4, "DUP-OF": 4, DUP: 5, SKIP: 6 };
   const groups = new Map();
   for (const r of rows) {
-    const k = `${r.type}|${r.match?.slug ?? `${norm(r.name)}|${(r.city ?? "").toLowerCase()}`}`;
+    const h = hostOf(r.raw.website) ?? hostOf(r.raw.source_url);
+    const k = `${r.type}|${r.match?.slug ?? (r.type === "club" && addrKey(r.raw.address, r.state) ? `addr|${addrKey(r.raw.address, r.state)}` : h ? `host|${h}|${r.state}` : `${norm(r.name)}|${(r.city ?? "").toLowerCase()}`)}`;
     (groups.get(k) ?? groups.set(k, []).get(k)).push(r);
   }
   for (const g of groups.values()) {
@@ -189,12 +207,25 @@ md.push(`Owners: ${JSON.stringify(tally(rows))}  ·  Events: ${JSON.stringify(ta
 const order = ["PROMOTE", "NEW", "HOLD", "RETIRE", "DUP-OF", "LEAD", "KNOWN", "DUP", "SKIP", "SAME"];
 md.push("| class | type | name | city | matches site | why / quote |", "|---|---|---|---|---|---|");
 for (const cls of order) for (const r of rows.filter((x) => x.cls === cls)) {
-  const m = r.match ? `${r.match.name} (${r.match.status})` : "—";
+  const m = r.match ? `${r.match.name} (${r.match.status})${r.matchHow ? ` [${r.matchHow}]` : ""}` : "—";
   const detail = r.why.length ? r.why.join("; ") : r.verifiedOn ? `verified on ${r.verifiedOn}` : r.quotes?.[0] ? `“${r.quotes[0].slice(0, 90)}”` : "";
   md.push(`| ${cls} | ${r.type} | ${r.name} | ${r.city}, ${r.state} | ${m} | ${detail.replace(/\|/g, "/")} |`);
 }
 md.push("", "## Events", "", "| class | owner | date | time | venue | why |", "|---|---|---|---|---|---|");
 for (const r of evRows.filter((x) => x.cls !== "DUP")) md.push(`| ${r.cls} | ${r.ownerName ?? ""} | ${r.e.event_date} | ${r.e.start_time ?? ""} | ${(r.e.venue ?? "").slice(0, 50)} | ${r.why} |`);
+
+// rows whose city is not on the site, or whose own address names another town (the server invents places: "Peninsula, CA", "Florida, FL")
+{
+  const odd = [];
+  for (const r of rows) {
+    if (["SAME", "SKIP", "DUP"].includes(r.cls)) continue;
+    const a = addrCity(r.raw.address);
+    const known = r.match || cityByKey.has(`${String(r.city ?? "").toLowerCase()}|${r.state}`);
+    const differs = a && (a.state !== r.state || norm(a.city) !== norm(r.city));
+    if (!known || differs) odd.push(`| ${r.cls} | ${r.name} | ${r.city}, ${r.state}${known ? "" : " (not on the site)"} | ${a ? `${a.city}, ${a.state}${cityByKey.has(`${a.city.toLowerCase()}|${a.state}`) ? "" : " (not on the site)"}` : "—"} |`);
+  }
+  if (odd.length) md.push("", "## City check (filed under / its address says)", "", "| class | name | filed under | address says |", "|---|---|---|---|", ...odd, "", "A city that is not on the site is created unpublished by import-csv.mjs; fix a wrong town with data/city-aliases.txt or by editing the CSV before importing.");
+}
 
 // cities that would reach five ACTIVE rows
 const addByCity = new Map();
@@ -203,6 +234,17 @@ if (addByCity.size) {
   const act = q(`SELECT c.slug, c.published, (SELECT count(*) FROM Club WHERE cityId = c.id AND status = 'ACTIVE') + (SELECT count(*) FROM Instructor WHERE cityId = c.id AND status = 'ACTIVE') + (SELECT count(*) FROM Event WHERE cityId = c.id AND status = 'ACTIVE' AND eventDate >= date('now')) AS n FROM City c`);
   md.push("", "## Cities touched", "", "| city | now | after draft | published |", "|---|---|---|---|");
   for (const [slug, add] of addByCity) { const c = act.find((x) => x.slug === slug); md.push(`| ${slug} | ${c?.n ?? "?"} | ${(c?.n ?? 0) + add}+ | ${c?.published ? "yes" : "no"} |`); }
+}
+
+// unpublished cities one or two rows short of five: where one more verified row publishes a page (counted over the whole area, like the site)
+{
+  const near = q(`SELECT c.slug, c.name, c.state,
+    (SELECT count(*) FROM Club WHERE status = 'ACTIVE' AND cityId IN (SELECT t.id FROM City t WHERE t.id = c.id OR t.areaId = c.id)) +
+    (SELECT count(*) FROM Instructor WHERE status = 'ACTIVE' AND cityId IN (SELECT t.id FROM City t WHERE t.id = c.id OR t.areaId = c.id)) +
+    (SELECT count(*) FROM Event WHERE status = 'ACTIVE' AND eventDate >= date('now') AND cityId IN (SELECT t.id FROM City t WHERE t.id = c.id OR t.areaId = c.id)) AS n,
+    (SELECT count(*) FROM Club WHERE status = 'NEEDS_REVIEW' AND cityId = c.id) AS leads
+    FROM City c WHERE c.published = 0 AND c.areaId IS NULL`).filter((c) => c.n >= 3 && c.n <= 4).sort((a, b) => b.n - a.n || b.leads - a.leads);
+  if (near.length) md.push("", `## One or two rows short of five (${near.length} cities)`, "", "| city | ACTIVE rows | leads waiting |", "|---|---|---|", ...near.slice(0, 30).map((c) => `| ${c.name}, ${c.state} | ${c.n} | ${c.leads} |`));
 }
 
 // draft CSVs (+ SQL through import-csv.mjs)

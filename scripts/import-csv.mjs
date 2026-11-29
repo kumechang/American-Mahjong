@@ -132,6 +132,30 @@ function slugify(text) {
     .replace(/^-+|-+$/g, "");
 }
 
+// Cities the batch mentions. A city missing from the DB is created (unpublished) ahead of the rows,
+// because the rows look their city up by name + state and would otherwise get a NULL cityId.
+const cityKeys = new Map();
+function noteCity(city, state) {
+  const c = String(city).trim(), st = String(state).trim().toUpperCase();
+  if (c && st) cityKeys.set(`${c.toLowerCase()}|${st}`, { city: c, state: st });
+}
+
+// A name can repeat across states (Portsmouth NH / VA): the slug then carries the state, as auto-import does.
+function newCitySql() {
+  const out = [];
+  for (const { city, state } of cityKeys.values()) {
+    const base = slugify(city);
+    const alt = `${base}-${state.toLowerCase()}`;
+    const slugExpr = `CASE WHEN EXISTS (SELECT 1 FROM City WHERE slug = ${sqlString(base)}) THEN ${sqlString(alt)} ELSE ${sqlString(base)} END`;
+    out.push(
+      `INSERT INTO City (id, name, state, slug, published, createdAt, updatedAt)\n` +
+      `SELECT 'city_' || s, ${sqlString(city)}, ${sqlString(state)}, s, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM (SELECT ${slugExpr} AS s)\n` +
+      `WHERE NOT EXISTS (SELECT 1 FROM City WHERE name = ${sqlString(city)} AND state = ${sqlString(state)});`,
+    );
+  }
+  return out;
+}
+
 function sqlString(value) {
   if (value === null || value === undefined || value === "") return "NULL";
   return `'${String(value).replace(/'/g, "''")}'`;
@@ -275,6 +299,7 @@ async function main() {
       if (issues.errors.length > 0) continue;
 
       const citySlug = slugify(data.city);
+      noteCity(data.city, data.state);
       const nameSlug = slugify(data.name);
       const slug = `${citySlug}-${nameSlug}`;
       clubSlugsByCityAndName.set(
@@ -380,6 +405,7 @@ async function main() {
       if (issues.errors.length > 0) continue;
 
       const citySlug = slugify(data.city);
+      noteCity(data.city, data.state);
       const nameSlug = slugify(data.name);
       const slug = `${citySlug}-${nameSlug}`;
       instructorSlugsByCityAndName.set(
@@ -506,6 +532,7 @@ async function main() {
       if (issues.errors.length > 0) continue;
 
       const citySlug = slugify(data.city);
+      noteCity(data.city, data.state);
       const nameSlug = slugify(data.name);
       const dateSlug = (data.event_date || "").replace(/-/g, "");
       const slug = `${citySlug}-${nameSlug}-${dateSlug}`;
@@ -589,7 +616,9 @@ async function main() {
   }
 
   await mkdir(dirname(args.out), { recursive: true });
-  await writeFile(args.out, statements.join("\n\n") + "\n", "utf8");
+  const cityStatements = newCitySql();
+  if (cityStatements.length) cityStatements.unshift("-- cities the rows below belong to, created unpublished when the DB does not have them yet");
+  await writeFile(args.out, [...cityStatements, ...statements].join("\n\n") + "\n", "utf8");
   console.log(`Wrote ${args.out}`);
 }
 
