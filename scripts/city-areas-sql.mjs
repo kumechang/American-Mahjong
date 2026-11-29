@@ -33,11 +33,15 @@ out.push("-- Towns folded into a nearby city's area page (data/city-areas.txt); 
 for (const { town, hub } of pairs) out.push(`UPDATE "City" SET "areaId" = (SELECT id FROM "City" WHERE "slug" = ${sqlStr(hub.slug)}), "published" = 0, "updatedAt" = CURRENT_TIMESTAMP WHERE "slug" = ${sqlStr(town.slug)}; -- ${town.name}, ${town.state} > ${hub.name}`);
 
 out.push("", "-- The same group or teacher filed under two towns of one area: keep the first (the hub's own, else the first town), retire the copies");
+// one query per table for every city of every area (a query per area took minutes: each one starts wrangler)
+const areaCityIds = new Set([...hubs.values()].flatMap(({ hub, towns }) => [hub, ...towns].map((c) => c.id)));
+const marksAll = [...areaCityIds].map((i) => sqlStr(i)).join(",");
+const activeRows = { Club: [], Instructor: [] };
+for (const table of Object.keys(activeRows)) activeRows[table] = q(`SELECT slug, name, cityId FROM ${table} WHERE status = 'ACTIVE' AND cityId IN (${marksAll}) ORDER BY slug`);
 for (const { hub, towns } of hubs.values()) {
-  const ids = [hub, ...towns].map((c) => c.id);
-  const marks = ids.map((i) => sqlStr(i)).join(",");
+  const ids = new Set([hub, ...towns].map((c) => c.id));
   for (const table of ["Club", "Instructor"]) {
-    const rows = q(`SELECT slug, name, cityId FROM ${table} WHERE status = 'ACTIVE' AND cityId IN (${marks}) ORDER BY (cityId = ${sqlStr(hub.id)}) DESC, slug`);
+    const rows = activeRows[table].filter((r) => ids.has(r.cityId)).sort((a, b) => (b.cityId === hub.id) - (a.cityId === hub.id) || (a.slug < b.slug ? -1 : 1));
     const seen = new Map();
     for (const r of rows) {
       const k = norm(r.name), first = seen.get(k);

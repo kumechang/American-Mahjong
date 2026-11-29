@@ -10,7 +10,7 @@ on:
         description: "全ページを送る(初回・サイト全体を変えたとき)"
         default: "false"
       since:
-        description: "lastmod が何日以内のページを送るか"
+        description: "lastmod が何日以内のページを送るか(数字だけ。例: 2)"
         default: "2"
 
 permissions:
