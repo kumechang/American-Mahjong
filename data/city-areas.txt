@@ -143,3 +143,5 @@ Hampton Roads, VA > Virginia Beach, VA
 New Baltimore, VA > Haymarket, VA
 Nokesville, VA > Gainesville, VA
 Brunswick, OH > Cleveland, OH
+Mason, OH > Cincinnati, OH
+Arlington, VA > Washington, DC
