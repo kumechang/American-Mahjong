@@ -92,7 +92,7 @@ Details in the header of `scripts/auto-import.mjs` and in `docs/PROJECT_STATUS.m
 - Safe failure: the importer validates, the migration is applied to the local DB, then **all** migrations are replayed on an empty DB; any failure leaves the inbox PRs open and exits non-zero.
 - `GITHUB_TOKEN` pushes do not start other workflows (except `workflow_dispatch`): the workflow dispatches `close-imported-inbox.yml` itself after merging.
 - Stage whole directories (`git add -A data migrations`). A pathspec naming a file that does not exist makes the entire `git add` fail, and `|| true` hides it.
-- 5-row rule: a city is watched (`data/auto-below.txt`), unpublished after 3 days in a row, republished at 5 only if the script unpublished it (`data/auto-unpublished.txt`). First-time publishing is always a person.
+- 5-row rule: a city is watched (`data/auto-below.txt`), unpublished after 14 days in a row (3 until 2026-11-30), republished at 5 only if the script unpublished it (`data/auto-unpublished.txt`). First-time publishing is always a person.
 - Not automated: AI research PRs, promoting NEEDS_REVIEW → ACTIVE, publishing new cities, outreach.
 
 ## 7. Operating it
@@ -413,3 +413,8 @@ First run (verify-owners over all 267 readable owners): 50 proposals, 49 kept (B
 - `city-areas-sql.mjs` reads the ACTIVE rows of all area cities in one query per table (it ran one wrangler call per area, minutes in total; now about 5 seconds).
 - `inbox-draft.mjs`: (1) a club whose address ("115 E. Prospect Avenue, Danville, CA" -> `115 prospect CA`) matches a site row, or whose name is similar within the same city, is matched to it and shown as `[same address]` / `[similar name]` (Danville and San Jose were reported NEW although ACTIVE); (2) two rows of one batch with the same address or the same own-site host in one state collapse into one (the PJCC pair); (3) a "City check" table lists rows whose city is not on the site or whose own address names another town (Pleasanton filed under Danville, South San Francisco under "Peninsula, CA"); (4) a table of unpublished cities one or two rows short of five, with the leads waiting there (Portland ME 4 + 5 leads, Greensboro 4 + 4, Daphne 4 + 2 ...), so the next verification and the nightly runs go where one more row publishes a page.
 - `scripts/db-query.mjs "<SQL>"` prints a query's rows from the local D1 (the helper that disappeared with /tmp). `indexnow.yml`'s `since` is a number of days, not text ("2", never "2 days ago").
+
+## 62. Search Console coverage, 2026-11-30, and a 14-day grace
+- Sitemap 138 URLs (121 cities), 129 registered, 67 not: 27 redirects (http to https, folded towns, stray `/$` and `/&`), 12 "duplicate, no user-selected canonical" (all `http://` URLs Google saw on 10-03 to 10-06, before the 301; `canonical` and the 301 are in place now), 11 404s, 4 crawled-not-indexed, 13 discovered-not-indexed. The last two lists were not exported: ask for them.
+- The 404s were cities unpublished on 11-17/18 that are published again (Boise, Marble Falls, Salt Lake City, Memphis) or folded (Hartford, Little Elm); Knoxville, Washington and Whitehouse Station are still unpublished and are not in the sitemap.
+- Cause: 21 published cities stand on one group plus upcoming sessions (New Bedford, Clinton and Marble Falls on exactly five sessions), so a lapse in a calendar drops them under five. `scripts/auto-import.mjs` now waits 14 days (`--grace=` overrides) instead of 3 before unpublishing. Cities already in `data/auto-below.txt` keep their start date, so they now get the longer wait too.

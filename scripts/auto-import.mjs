@@ -208,7 +208,7 @@ const autoList = new Set(existsSync(autoListPath) ? readFileSync(autoListPath, "
 const flips = { off: [], on: [] };
 // A city that drops under five rows is only watched at first (a weekly session can be missing from a calendar for a day or two);
 // it is unpublished when it has been under for GRACE_DAYS in a row.
-const GRACE_DAYS = Number(arg("grace") ?? 3);
+const GRACE_DAYS = Number(arg("grace") ?? 14); // 3 days let Google see 404s on pages it had crawled (Search Console 2026-11-30: Marble Falls, Boise, Salt Lake City, Memphis flapped)
 const belowPath = "data/auto-below.txt";
 const below = new Map(existsSync(belowPath) ? readFileSync(belowPath, "utf8").split("\n").map((l) => l.trim().split(/\s+/)).filter((p) => p.length === 2) : []);
 const belowBefore = JSON.stringify([...below]);
