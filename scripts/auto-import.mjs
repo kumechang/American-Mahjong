@@ -236,6 +236,7 @@ for (const c of counts) {
     if (!c.published && autoList.has(c.slug) && holds) flips.on.push(c);
   }
 }
+{ const live = new Set(counts.map((c) => c.slug)); for (const k of [...below.keys()]) if (!live.has(k)) below.delete(k); } // towns folded into an area page are no longer counted
 if (flips.off.length + flips.on.length > MAX_ROWS.flips) { console.error(`${flips.off.length + flips.on.length} cities would change visibility at once: leaving it to a person`); try { execFileSync("rm", ["-f", out]); } catch { /* ignore */ } process.exit(1); }
 const flipSql = [
   ...flips.off.map((c) => `UPDATE "City" SET "published" = 0, "updatedAt" = CURRENT_TIMESTAMP WHERE "slug" = ${sqlStr(c.slug)}; -- ${c.name}, ${c.state}: ${c.n} active rows for ${GRACE_DAYS}+ days (rule: ${MIN_ROWS} rows, or ${KEEP_GROUPS} groups to stay)`),
