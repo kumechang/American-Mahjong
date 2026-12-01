@@ -1,0 +1,4 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+American Mahjong Open Play,Chesapeake,VA,2026-12-06,13:00,15:00,Chesapeake Public Library,Chesapeake Public Library - American Mahjong,,OPEN_PLAY,TRUE,,https://rooms.chesapeakelibrary.org/event/17915492,https://rooms.chesapeakelibrary.org/event/17915492,2026-12-01,ACTIVE
+Mahjong 101 at 219 Elm,Fayetteville,NC,2026-12-01,18:00,20:00,"219 Elm, 219 N Elm St, Lumberton, NC 28358",,Pine and Tiles,LESSON,TRUE,,https://www.pineandtiles.com/event-list,https://www.pineandtiles.com/event-list,2026-12-01,ACTIVE
+Open Play at District House of Taps,Fayetteville,NC,2026-12-06,14:00,16:00,"District House of Taps, 1240 Fort Bragg Rd, Fayetteville, NC 28305",,Pine and Tiles,OPEN_PLAY,FALSE,,https://www.pineandtiles.com/event-list,https://www.pineandtiles.com/event-list,2026-12-01,ACTIVE

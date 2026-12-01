@@ -145,3 +145,8 @@ Nokesville, VA > Gainesville, VA
 Brunswick, OH > Cleveland, OH
 Mason, OH > Cincinnati, OH
 Arlington, VA > Washington, DC
+McKinney, TX > Dallas, TX
+Garland, TX > Dallas, TX
+Irving, TX > Dallas, TX
+Plano, TX > Dallas, TX
+Chesapeake, VA > Virginia Beach, VA

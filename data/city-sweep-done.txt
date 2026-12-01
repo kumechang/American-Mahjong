@@ -19,3 +19,43 @@ Stockton, CA
 Riverside, CA
 Irvine, CA
 Corpus Christi, TX
+Santa Ana, CA
+Pittsburgh, PA
+St. Paul, MN
+Greensboro, NC
+Jersey City, NJ
+Lincoln, NE
+Plano, TX
+Anchorage, AK
+Madison, WI
+Reno, NV
+Chandler, AZ
+Chula Vista, CA
+Fort Wayne, IN
+Lubbock, TX
+Toledo, OH
+Laredo, TX
+Port St. Lucie, FL
+Glendale, AZ
+Irving, TX
+Winston-Salem, NC
+Chesapeake, VA
+Garland, TX
+Frisco, TX
+Spokane, WA
+Fremont, CA
+Tacoma, WA
+Baton Rouge, LA
+Huntsville, AL
+Des Moines, IA
+Fayetteville, NC
+Worcester, MA
+Little Rock, AR
+Augusta, GA
+Montgomery, AL
+Amarillo, TX
+Grand Rapids, MI
+Huntington Beach, CA
+Overland Park, KS
+Tallahassee, FL
+McKinney, TX
