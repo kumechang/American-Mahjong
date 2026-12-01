@@ -6,6 +6,7 @@ import { SITE_URL } from "@/lib/site";
 import { getAreaMap } from "@/lib/areas";
 import { LEARN_TOPIC_META } from "@/content/learn";
 import { STATE_PAGE_CODES, stateSlug, MIN_STATE_GROUPS } from "@/lib/states";
+import { groupHasPage, teacherHasPage, groupPath, teacherPath } from "@/lib/groups";
 
 // The D1 binding is only available at request time (in the Workers
 // runtime), not during `next build`, so the city list below can't be
@@ -89,5 +90,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticEntries, ...learnEntries, ...stateEntries, ...cityEntries];
+  // single group and teacher pages, for searches by name (only rows with enough to say, see src/lib/groups.ts)
+  const [clubRows, teacherRows] = await Promise.all([
+    db.select({ slug: clubs.slug, status: clubs.status, description: clubs.description, website: clubs.website, address: clubs.address, updatedAt: clubs.updatedAt }).from(clubs).where(eq(clubs.status, "ACTIVE")),
+    db.select({ slug: instructors.slug, status: instructors.status, notes: instructors.notes, website: instructors.website, updatedAt: instructors.updatedAt }).from(instructors).where(eq(instructors.status, "ACTIVE")),
+  ]);
+  const stamp = (at: string) => new Date(`${at.replace(" ", "T")}Z`);
+  const groupEntries: MetadataRoute.Sitemap = [
+    ...clubRows.filter(groupHasPage).map((r) => ({ url: `${SITE_URL}${groupPath(r.slug)}`, lastModified: stamp(r.updatedAt), changeFrequency: "weekly" as const, priority: 0.5 })),
+    ...teacherRows.filter(teacherHasPage).map((r) => ({ url: `${SITE_URL}${teacherPath(r.slug)}`, lastModified: stamp(r.updatedAt), changeFrequency: "weekly" as const, priority: 0.5 })),
+  ];
+
+  return [...staticEntries, ...learnEntries, ...stateEntries, ...cityEntries, ...groupEntries];
 }

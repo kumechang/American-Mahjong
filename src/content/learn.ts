@@ -1,4 +1,5 @@
 import type { DiagramId } from "@/components/diagrams";
+import { EXTRA_META, EXTRA_TOPICS } from "@/content/learn-extra";
 
 export type LearnSection =
   | { type: "diagram"; id: DiagramId }
@@ -28,7 +29,7 @@ export type LearnTopicMeta = {
 // generateStaticParams — whether or not its full content has been
 // written yet. Topics without a matching entry in LEARN_TOPICS below
 // render a "still being written" placeholder instead of 404ing.
-export const LEARN_TOPIC_META: LearnTopicMeta[] = [
+const BASE_TOPIC_META: LearnTopicMeta[] = [
   {
     slug: "what-is-american-mahjong",
     title: "What Is American Mahjong?",
@@ -96,7 +97,7 @@ export const LEARN_TOPIC_META: LearnTopicMeta[] = [
   },
 ];
 
-export const LEARN_TOPICS: Record<string, LearnTopic> = {
+const BASE_TOPICS: Record<string, LearnTopic> = {
   "what-is-american-mahjong": {
     slug: "what-is-american-mahjong",
     title: "What Is American Mahjong?",
@@ -559,3 +560,7 @@ export const LEARN_TOPICS: Record<string, LearnTopic> = {
     ],
   },
 };
+
+// The first eight guides plus the ones in learn-extra.ts (shown in this order in the index and in the previous / next links).
+export const LEARN_TOPIC_META: LearnTopicMeta[] = [...BASE_TOPIC_META, ...EXTRA_META];
+export const LEARN_TOPICS: Record<string, LearnTopic> = { ...BASE_TOPICS, ...EXTRA_TOPICS };

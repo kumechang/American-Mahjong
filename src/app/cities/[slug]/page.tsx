@@ -13,6 +13,7 @@ import { todayEventDate } from "@/lib/city-counts";
 import { fillDescription, DESCRIPTION_MIN, DESCRIPTION_MAX } from "@/lib/seo";
 import { STATE_PAGE_CODES, stateSlug } from "@/lib/states";
 import { stateName } from "@/lib/us-states";
+import { teacherHasPage, teacherPath } from "@/lib/groups";
 
 // The D1 binding is only available at request time (in the Workers
 // runtime), not during `next build`, so this route can't be statically
@@ -488,6 +489,13 @@ export default async function CityPage({
                 {instructor.notes && (
                   <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
                     {instructor.notes}
+                  </p>
+                )}
+                {teacherHasPage(instructor) && (
+                  <p className="mt-1 text-sm">
+                    <Link href={teacherPath(instructor.slug)} className="inline-flex min-h-10 items-center underline hover:no-underline">
+                      Details
+                    </Link>
                   </p>
                 )}
                 {instructor.website && (

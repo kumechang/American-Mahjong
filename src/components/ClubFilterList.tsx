@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import type { clubs } from "@/db/schema";
 import { VerifiedNote } from "@/components/VerifiedNote";
 import { splitPrice } from "@/lib/format";
+import Link from "next/link";
+import { groupHasPage, groupPath } from "@/lib/groups";
 
 function ScheduleLines({ text }: { text: string | null }) {
   const { main, price } = splitPrice(text);
@@ -145,6 +147,13 @@ export function ClubFilterList({ clubs }: { clubs: Club[] }) {
                 </p>
               )}
               <ScheduleLines text={club.schedule} />
+              {groupHasPage(club) && (
+                <p className="mt-2 text-sm">
+                  <Link href={groupPath(club.slug)} className="inline-flex min-h-10 items-center underline hover:no-underline">
+                    Details and dates
+                  </Link>
+                </p>
+              )}
               {club.website && (
                 <p className="mt-2 text-sm">
                   <a

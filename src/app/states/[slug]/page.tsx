@@ -11,6 +11,7 @@ import { stateCodeFromSlug, stateSlug, MIN_STATE_GROUPS } from "@/lib/states";
 import { getCityCounts } from "@/lib/city-counts";
 import { pluralize } from "@/lib/format";
 import { fillDescription } from "@/lib/seo";
+import { groupHasPage, teacherHasPage, groupPath, teacherPath } from "@/lib/groups";
 
 // The D1 binding is only available at request time, so this route is rendered per request (like the city pages).
 export const dynamic = "force-dynamic";
@@ -154,7 +155,9 @@ export default async function StatePage({ params }: PageProps<"/states/[slug]">)
               return (
                 <li key={`${kind}-${row.id}`} className="py-3">
                   <p className="font-semibold">
-                    {row.website ? (
+                    {(kind === "Club" ? groupHasPage(row as typeof clubs.$inferSelect) : teacherHasPage(row as typeof instructors.$inferSelect)) ? (
+                      <Link href={kind === "Club" ? groupPath(row.slug) : teacherPath(row.slug)} className="text-jade-strong underline-offset-4 hover:underline">{row.name}</Link>
+                    ) : row.website ? (
                       <a href={row.website} rel="noopener noreferrer" className="text-jade-strong underline-offset-4 hover:underline">{row.name}</a>
                     ) : (
                       row.name

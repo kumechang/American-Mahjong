@@ -224,3 +224,11 @@ A town with too few groups for its own page can be folded into a nearby city's p
 - A state gets a page when `src/content/state-intros.ts` has an introduction for it (60-100 words, no counts or dates, last sentence for a beginner, only towns that appear in the listings) and the state has at least five ACTIVE groups and teachers (`MIN_STATE_GROUPS` in `src/lib/states.ts`). Below that the URL answers 404 and the sitemap leaves it out.
 - Every city page links up to its state page, and the state headings on `/cities` link to it. The sitemap lists state pages with the newest update of their groups as lastmod, so IndexNow sends them when their groups change.
 - Adding a state: write the intro first (use only towns and venues the database shows), then the page and the sitemap follow.
+
+## 14. Group and teacher pages (2026-12-01)
+
+`/groups/<slug>` (clubs) and `/teachers/<slug>` (teachers) give one verified group its own page, for searches by name (Search Console, 2026-11: the queries that got clicks named a group). A page stands when the row is ACTIVE, its description (clubs) or notes (teachers) has at least 100 characters, and it has a website or, for clubs, a venue address (`src/lib/groups.ts`); anything thinner answers 404 and stays out of the sitemap.
+
+- The page repeats what the city card says (description, schedule, price, venue address, website, verified date) and adds the group's upcoming events and a few neighbours in the same area. It carries no phone or email.
+- City cards show "Details and dates" (clubs) or "Details" (teachers); the state page's "More places to play" links a group's name to its page, so groups in towns without a city page get an indexable page of their own.
+- The sitemap lists these pages with the row's updatedAt as lastmod.
