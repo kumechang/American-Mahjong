@@ -1,0 +1,2 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Sample Saturday Mahj,Westfield,IN,2026-12-05,10:00,,Chatham Hills,Chatham Hills Mahjong League,,OPEN_PLAY,FALSE,,https://chatham-hills-mahjong-league.bamgoodtime.com/events/cf55e945-64df-4acc-aa56-9c5ea44d18a3,https://chatham-hills-mahjong-league.bamgoodtime.com/events/cf55e945-64df-4acc-aa56-9c5ea44d18a3,2026-11-30,NEEDS_REVIEW
