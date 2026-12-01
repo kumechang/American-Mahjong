@@ -442,3 +442,8 @@ First run (verify-owners over all 267 readable owners): 50 proposals, 49 kept (B
 - Retired: the NEEDS_REVIEW "Cape Elizabeth Community Services Mah Jongg Classes" (the same class and URL as the ACTIVE "Learn to Play Mah Jongg" row; inbox-draft listed it as PROMOTE because the names differ), and the Buffalo "Lincoln Branch Library" lead (it is an Erie PA library).
 - Leads: Pleasanton Senior Center (flyer is an image-only PDF; filed under Pleasanton, no longer Danville), Gulfport senior center and St. Bartholomew's group (no American wording on the pages read), Jacquie Hassan (Clearwater; directory only). San Jose Camden and the Strang Hall row were already on the site.
 - When a PROMOTE row has the same URL as an ACTIVE row of another name, check for a duplicate before promoting: the match is by host and name, not by URL path.
+
+## 67. State pages for search (2026-12-01)
+- Why: Search Console (§57) showed clicks only for group names, city pages at positions 8-10, and about 480 verified groups that appear nowhere because their town has fewer than five rows. A state page lists them (with a link to the group's own page) and links down to the published cities.
+- Built: `/states/<state>` for 32 states with an introduction and at least five groups; introductions in `src/content/state-intros.ts`; links from city pages and from the state headings on `/cities`; sitemap entries with lastmod. Rules: docs/CITY_PAGE_POLICY.md §13.
+- Measure in Search Console in three to four weeks: impressions for "american mahjong <state>" and for group names, and whether the state pages are indexed (they are new and link to the 120 city pages).

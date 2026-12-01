@@ -11,6 +11,8 @@ import { CityHighlights } from "@/components/CityHighlights";
 import { EventList } from "@/components/EventList";
 import { todayEventDate } from "@/lib/city-counts";
 import { fillDescription, DESCRIPTION_MIN, DESCRIPTION_MAX } from "@/lib/seo";
+import { STATE_PAGE_CODES, stateSlug } from "@/lib/states";
+import { stateName } from "@/lib/us-states";
 
 // The D1 binding is only available at request time (in the Workers
 // runtime), not during `next build`, so this route can't be statically
@@ -382,6 +384,15 @@ export default async function CityPage({
         Clubs, lessons, and events near {city.name}, {city.state} — filter
         by beginner-friendly, free, lessons, open play, or social.
       </p>
+      {STATE_PAGE_CODES.includes(city.state) && (
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+          More groups across{" "}
+          <Link href={`/states/${stateSlug(city.state)}`} className="underline hover:no-underline">
+            American Mahjong in {stateName(city.state)}
+          </Link>
+          .
+        </p>
+      )}
       {city.towns.length > 0 && (
         <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
           Also covers nearby {city.towns.join(", ")}.
