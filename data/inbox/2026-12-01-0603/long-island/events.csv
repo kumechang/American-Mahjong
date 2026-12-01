@@ -1,0 +1,3 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Daytime Beginner Mah Jongg (5 weeks),Long Island,NY,2026-12-02,12:30,14:30,Mid-Island Y JCC,Mid-Island Y JCC Mah Jongg,,LESSON,TRUE,,https://miyjcc.org/adult-center-new/,https://miyjcc.org/adult-center-new/,2026-12-01,ACTIVE
+Evening Beginner Mah Jongg (5 weeks),Long Island,NY,2027-01-07,19:00,21:00,Mid-Island Y JCC,Mid-Island Y JCC Mah Jongg,,LESSON,TRUE,,https://miyjcc.org/adult-center-new/,https://miyjcc.org/adult-center-new/,2026-12-01,ACTIVE
