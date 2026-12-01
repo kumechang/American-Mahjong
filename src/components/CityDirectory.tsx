@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { stateName } from "@/lib/us-states";
+import { STATE_PAGE_CODES, stateSlug } from "@/lib/states";
 import { pluralize } from "@/lib/format";
 
 export type DirectoryCity = {
@@ -74,7 +75,13 @@ export function CityDirectory({ cities }: { cities: DirectoryCity[] }) {
                 id={`state-${state}`}
                 className="border-b border-line pb-1.5 text-xl font-semibold"
               >
-                {stateName(state)}
+                {STATE_PAGE_CODES.includes(state) ? (
+                  <Link href={`/states/${stateSlug(state)}`} className="hover:underline" title={`American Mahjong in ${stateName(state)}`}>
+                    {stateName(state)}
+                  </Link>
+                ) : (
+                  stateName(state)
+                )}
               </h2>
               <ul className="mt-2 divide-y divide-line">
                 {list.map((city) => {

@@ -215,3 +215,12 @@ A town with too few groups for its own page can be folded into a nearby city's p
 - To change the grouping: edit `data/city-areas.txt`, then `node scripts/city-areas-sql.mjs --out=migrations/NNNN_….sql` (without `--alter`) and review the SQL. The first grouping is migration 0284.
 
 **Staying published.** Five rows are needed to publish. Once published, a city (or area, §12) stays while it has at least three groups and teachers, even when its upcoming sessions expire and the total drops under five: sessions come and go every week, groups do not. Below three groups and five rows for fourteen days in a row (three days until 2026-11-30, when Search Console showed Google meeting 404s on pages that were back a week later), `scripts/auto-import.mjs` unpublishes it, and republishes it when it is back over either bar. (Rule added 2026-11-16 after eight cities dropped out in a week.)
+
+
+## 13. State pages (2026-12-01)
+
+`/states/<state>` (for example `/states/texas`) lists the state's published city pages and, under "More places to play", the verified groups and teachers in towns that have no page of their own (unpublished, and not folded into a published area page). Its purpose is search: queries such as "american mahjong texas" and group names in small towns, which the five-row rule keeps off city pages.
+
+- A state gets a page when `src/content/state-intros.ts` has an introduction for it (60-100 words, no counts or dates, last sentence for a beginner, only towns that appear in the listings) and the state has at least five ACTIVE groups and teachers (`MIN_STATE_GROUPS` in `src/lib/states.ts`). Below that the URL answers 404 and the sitemap leaves it out.
+- Every city page links up to its state page, and the state headings on `/cities` link to it. The sitemap lists state pages with the newest update of their groups as lastmod, so IndexNow sends them when their groups change.
+- Adding a state: write the intro first (use only towns and venues the database shows), then the page and the sitemap follow.

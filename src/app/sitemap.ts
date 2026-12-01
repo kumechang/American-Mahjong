@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
-import { eq, max } from "drizzle-orm";
+import { eq, max, count } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { cities, clubs, instructors, events } from "@/db/schema";
 import { SITE_URL } from "@/lib/site";
 import { getAreaMap } from "@/lib/areas";
 import { LEARN_TOPIC_META } from "@/content/learn";
+import { STATE_PAGE_CODES, stateSlug, MIN_STATE_GROUPS } from "@/lib/states";
 
 // The D1 binding is only available at request time (in the Workers
 // runtime), not during `next build`, so the city list below can't be
@@ -64,5 +65,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticEntries, ...learnEntries, ...cityEntries];
+  // A state page stands when its state has an introduction and enough verified groups and teachers (the same test the page itself makes).
+  const [allCities, clubTotals, instructorTotals] = await Promise.all([
+    db.select({ id: cities.id, state: cities.state }).from(cities),
+    ...[clubs, instructors].map((t) => db.select({ cityId: t.cityId, n: count() }).from(t).where(eq(t.status, "ACTIVE")).groupBy(t.cityId)),
+  ]);
+  const stateOf = new Map(allCities.map((c) => [c.id, c.state]));
+  const perState = new Map<string, number>();
+  for (const { cityId, n } of [...clubTotals, ...instructorTotals]) {
+    const st = stateOf.get(cityId);
+    if (st) perState.set(st, (perState.get(st) ?? 0) + n);
+  }
+  // lastmod: the newest update among the state's groups and teachers (IndexNow sends only pages whose lastmod is recent)
+  const stateNewest = new Map<string, string>();
+  for (const { cityId, at } of [...clubStamps, ...instructorStamps]) {
+    const st = stateOf.get(cityId);
+    if (st && at && at > (stateNewest.get(st) ?? "")) stateNewest.set(st, at);
+  }
+  const stateEntries: MetadataRoute.Sitemap = STATE_PAGE_CODES.filter((code) => (perState.get(code) ?? 0) >= MIN_STATE_GROUPS).map((code) => ({
+    url: `${SITE_URL}/states/${stateSlug(code)}`,
+    ...(stateNewest.get(code) ? { lastModified: new Date(`${stateNewest.get(code)!.replace(" ", "T")}Z`) } : {}),
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
+
+  return [...staticEntries, ...learnEntries, ...stateEntries, ...cityEntries];
 }
