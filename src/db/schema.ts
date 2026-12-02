@@ -48,7 +48,7 @@ export const cities = sqliteTable(
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),
   },
-  (table) => [uniqueIndex("City_name_state_key").on(table.name, table.state)],
+  (table) => [uniqueIndex("City_name_state_key").on(table.name, table.state), index("City_state_idx").on(table.state)],
 );
 
 export const clubs = sqliteTable(
@@ -95,6 +95,7 @@ export const clubs = sqliteTable(
   },
   (table) => [
     index("Club_cityId_idx").on(table.cityId),
+    index("Club_status_cityId_updatedAt_idx").on(table.status, table.cityId, table.updatedAt),
     index("Club_beginnerFriendly_idx").on(table.beginnerFriendly),
   ],
 );
@@ -137,7 +138,10 @@ export const instructors = sqliteTable(
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),
   },
-  (table) => [index("Instructor_cityId_idx").on(table.cityId)],
+  (table) => [
+    index("Instructor_cityId_idx").on(table.cityId),
+    index("Instructor_status_cityId_updatedAt_idx").on(table.status, table.cityId, table.updatedAt),
+  ],
 );
 
 export const events = sqliteTable(
@@ -174,6 +178,9 @@ export const events = sqliteTable(
   (table) => [
     index("Event_cityId_idx").on(table.cityId),
     index("Event_eventDate_idx").on(table.eventDate),
+    index("Event_clubId_eventDate_idx").on(table.clubId, table.eventDate),
+    index("Event_instructorId_eventDate_idx").on(table.instructorId, table.eventDate),
+    index("Event_status_eventDate_cityId_idx").on(table.status, table.eventDate, table.cityId),
   ],
 );
 
