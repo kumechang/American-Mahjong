@@ -5,6 +5,7 @@ import { cities, clubs, instructors, events } from "@/db/schema";
 import { SITE_URL } from "@/lib/site";
 import { getAreaMap } from "@/lib/areas";
 import { LEARN_TOPIC_META } from "@/content/learn";
+import { memo } from "@/lib/memo";
 import { STATE_PAGE_CODES, stateSlug, MIN_STATE_GROUPS } from "@/lib/states";
 import { groupHasPage, teacherHasPage, groupPath, teacherPath } from "@/lib/groups";
 
@@ -25,7 +26,12 @@ const STATIC_ROUTES = [
   "/terms",
 ];
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+// The sitemap reads whole tables (every club, teacher, event); crawlers fetch it often, so it is kept for fifteen minutes per isolate.
+export default function sitemap(): Promise<MetadataRoute.Sitemap> {
+  return memo("sitemap", 15 * 60_000, buildSitemap);
+}
+
+async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   const db = await getDb();
   const publishedCities = await db
     .select({ id: cities.id, slug: cities.slug, updatedAt: cities.updatedAt })

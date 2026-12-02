@@ -2,6 +2,7 @@ import { alias } from "drizzle-orm/sqlite-core";
 import { eq, sql } from "drizzle-orm";
 import type { getDb } from "@/lib/db";
 import { cities } from "@/db/schema";
+import { memo } from "@/lib/memo";
 
 type Db = Awaited<ReturnType<typeof getDb>>;
 
@@ -12,9 +13,11 @@ export const areaPage = alias(cities, "areaPage");
 export const onAreaPage = eq(areaPage.id, sql`coalesce(${cities.areaId}, ${cities.id})`);
 
 // town id -> the id of the page it is folded into (towns that stand on their own are absent)
-export async function getAreaMap(db: Db): Promise<Map<string, string>> {
-  const rows = await db.select({ id: cities.id, areaId: cities.areaId }).from(cities);
-  const map = new Map<string, string>();
-  for (const r of rows) if (r.areaId) map.set(r.id, r.areaId);
-  return map;
+export function getAreaMap(db: Db): Promise<Map<string, string>> {
+  return memo("area-map", 10 * 60_000, async () => {
+    const rows = await db.select({ id: cities.id, areaId: cities.areaId }).from(cities);
+    const map = new Map<string, string>();
+    for (const r of rows) if (r.areaId) map.set(r.id, r.areaId);
+    return map;
+  });
 }

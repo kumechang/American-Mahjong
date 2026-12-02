@@ -2,6 +2,7 @@ import { and, eq, gte, count } from "drizzle-orm";
 import type { getDb } from "@/lib/db";
 import { clubs, instructors, events } from "@/db/schema";
 import { getAreaMap } from "@/lib/areas";
+import { memo } from "@/lib/memo";
 
 type Db = Awaited<ReturnType<typeof getDb>>;
 
@@ -35,26 +36,22 @@ export async function getCityCounts(
   }
   if (cityIds.length === 0) return result;
 
-  // towns folded into an area page count toward that page
-  const [areaOf, clubRows, instructorRows, eventRows] = await Promise.all([
+  // towns folded into an area page count toward that page. The three grouped scans read every club, teacher and event, so their
+  // result is kept for ten minutes (a count may lag by that long).
+  const [areaOf, { clubRows, instructorRows, eventRows }] = await Promise.all([
     getAreaMap(db),
-    db
-      .select({ cityId: clubs.cityId, value: count() })
-      .from(clubs)
-      .where(eq(clubs.status, "ACTIVE"))
-      .groupBy(clubs.cityId),
-    db
-      .select({ cityId: instructors.cityId, value: count() })
-      .from(instructors)
-      .where(eq(instructors.status, "ACTIVE"))
-      .groupBy(instructors.cityId),
-    db
-      .select({ cityId: events.cityId, value: count() })
-      .from(events)
-      .where(
-        and(eq(events.status, "ACTIVE"), gte(events.eventDate, todayEventDate())),
-      )
-      .groupBy(events.cityId),
+    memo("city-count-rows", 10 * 60_000, async () => {
+      const [clubRows, instructorRows, eventRows] = await Promise.all([
+        db.select({ cityId: clubs.cityId, value: count() }).from(clubs).where(eq(clubs.status, "ACTIVE")).groupBy(clubs.cityId),
+        db.select({ cityId: instructors.cityId, value: count() }).from(instructors).where(eq(instructors.status, "ACTIVE")).groupBy(instructors.cityId),
+        db
+          .select({ cityId: events.cityId, value: count() })
+          .from(events)
+          .where(and(eq(events.status, "ACTIVE"), gte(events.eventDate, todayEventDate())))
+          .groupBy(events.cityId),
+      ]);
+      return { clubRows, instructorRows, eventRows };
+    }),
   ]);
 
   for (const row of clubRows) {
