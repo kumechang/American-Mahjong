@@ -1,0 +1,2 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Beginner 101 Lesson,Billings,MT,2027-01-20,18:00,,"Montana Mahj Tile House, 2528 Grand Ave",Montana Mahj,,LESSON,TRUE,60,https://montana-mahj.bamgoodtime.com/events/ed774acf-642a-4f29-8c03-e9f675fd42f1,https://montana-mahj.bamgoodtime.com/events/ed774acf-642a-4f29-8c03-e9f675fd42f1,2026-12-03,NEEDS_REVIEW
