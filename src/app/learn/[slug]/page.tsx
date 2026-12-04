@@ -4,6 +4,7 @@ import Link from "next/link";
 import { LEARN_TOPIC_META, LEARN_TOPICS, type LearnSection } from "@/content/learn";
 import { headingId, readingMinutes } from "@/lib/learn-utils";
 import { Diagram } from "@/components/diagrams";
+import { faqJsonLd, type Faq } from "@/lib/faq";
 
 export function generateStaticParams() {
   return LEARN_TOPIC_META.map(({ slug }) => ({ slug }));
@@ -126,8 +127,17 @@ export default async function LearnTopicPage({
     .map((section) => (section.type === "diagram" ? undefined : section.heading))
     .filter((h): h is string => Boolean(h));
 
+  // the FAQ guide: each heading is a question and its paragraphs the answer (FAQPage structured data from the same strings)
+  const faqItems: Faq[] =
+    slug === "american-mahjong-faq"
+      ? topic.sections.flatMap((section) =>
+          section.type === "paragraphs" && section.heading ? [{ q: section.heading, a: section.paragraphs.join(" ") }] : [],
+        )
+      : [];
+
   return (
     <div className="mx-auto max-w-6xl px-6 py-16 *:max-w-[42rem]">
+      {faqItems.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faqItems)) }} />}
       <p className="text-sm text-muted">
         <Link
           href="/learn"
