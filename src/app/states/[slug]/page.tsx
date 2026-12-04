@@ -11,6 +11,9 @@ import { stateCodeFromSlug, stateSlug, MIN_STATE_GROUPS } from "@/lib/states";
 import { getCityCounts } from "@/lib/city-counts";
 import { pluralize } from "@/lib/format";
 import { fillDescription } from "@/lib/seo";
+import { stateFaq } from "@/lib/faq";
+import { FaqSection } from "@/components/FaqSection";
+import { latestDate, monthYear, webPageJsonLd } from "@/lib/page-meta";
 import { groupHasPage, teacherHasPage, groupPath, teacherPath } from "@/lib/groups";
 
 // The D1 binding is only available at request time, so this route is rendered per request (like the city pages).
@@ -45,9 +48,13 @@ async function getState(slug: string) {
     .filter((x) => !x.hub.published)
     .sort((a, b) => a.town.name.localeCompare(b.town.name) || a.row.name.localeCompare(b.row.name));
   const towns = new Set([...stateClubs, ...stateInstructors].map((r) => hubOf(r.cityId)?.id));
+  const beginnerGroups =
+    stateClubs.filter((c) => c.beginnerFriendly || c.lessonsAvailable).length + stateInstructors.filter((t) => t.beginnerLesson).length;
   return {
     code,
     name: stateName(code),
+    beginnerGroups,
+    checked: latestDate([...stateClubs, ...stateInstructors]),
     clubCount: stateClubs.length,
     instructorCount: stateInstructors.length,
     townCount: towns.size,
@@ -81,7 +88,15 @@ export default async function StatePage({ params }: PageProps<"/states/[slug]">)
   if (!state) notFound();
 
   const url = `${SITE_URL}/states/${stateSlug(state.code)}`;
+  const otherTowns = [...new Set(state.elsewhere.map((x) => x.town.name))];
+  const faq = stateFaq(state.name, state.published.map((c) => c.name), otherTowns, state.beginnerGroups, state.clubCount + state.instructorCount);
   const jsonLd = [
+    webPageJsonLd({
+      name: `American Mahjong in ${state.name}`,
+      path: `/states/${stateSlug(state.code)}`,
+      description: `${pluralize(state.clubCount, "club")} and ${pluralize(state.instructorCount, "teacher")} in ${pluralize(state.townCount, "town")}`,
+      dateModified: state.checked,
+    }),
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -111,7 +126,7 @@ export default async function StatePage({ params }: PageProps<"/states/[slug]">)
       <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">American Mahjong in {state.name}</h1>
       <p className="mt-3 text-zinc-600 dark:text-zinc-400">
         {pluralize(state.clubCount, "club")} and {pluralize(state.instructorCount, "teacher")} in {pluralize(state.townCount, "town")}, each
-        checked against the group&apos;s own page.
+        checked against the group&apos;s own page.{state.checked ? ` Last checked ${monthYear(state.checked)}.` : ""}
       </p>
       <p className="mt-6 max-w-3xl text-zinc-700 dark:text-zinc-300">{STATE_INTROS[state.code]}</p>
       <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
@@ -173,6 +188,7 @@ export default async function StatePage({ params }: PageProps<"/states/[slug]">)
           </ul>
         </section>
       )}
+      <FaqSection items={faq} />
     </div>
   );
 }

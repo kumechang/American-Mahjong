@@ -232,3 +232,13 @@ A town with too few groups for its own page can be folded into a nearby city's p
 - The page repeats what the city card says (description, schedule, price, venue address, website, verified date) and adds the group's upcoming events and a few neighbours in the same area. It carries no phone or email.
 - City cards show "Details and dates" (clubs) or "Details" (teachers); the state page's "More places to play" links a group's name to its page, so groups in towns without a city page get an indexable page of their own.
 - The sitemap lists these pages with the row's updatedAt as lastmod.
+
+## 15. Answer-first text and structured data for assistants (2026-12-04)
+
+For people who ask a chat assistant "where can I play American mahjong near me", and for the assistants that read the page:
+
+- Every city page opens with one sentence of counts and the date it was last checked ("7 American Mahjong clubs, 7 teachers, 10 upcoming events in Houston, TX. Listings last checked November 2026."), built from the rows shown on the page.
+- City and state pages end with "Common questions" (`src/lib/faq.ts`): questions made from the page's own data (where to play, beginner classes, the next event), shown on the page and repeated as FAQPage structured data from the same strings. A question is left out when the page has no data for it. The FAQ guide in /learn carries FAQPage data too.
+- City, state, group and teacher pages carry WebPage structured data with `dateModified` (the newest lastVerifiedAt or updatedAt among the rows shown).
+- `/llms.txt` (route `src/app/llms.txt/route.ts`) describes the site for language-model crawlers: what is listed, how to answer "near X", where the guides and state pages are, and a request to quote the "last checked" date. It reads no database. robots.txt allows every user agent, and a check with the GPTBot, ClaudeBot, PerplexityBot and OAI-SearchBot user agents returned 200 on 2026-12-04.
+- Not code: assistants cite pages that other sites mention. Links from library, JCC and club pages and from local forums matter more than anything above.

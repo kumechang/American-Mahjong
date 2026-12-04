@@ -463,3 +463,7 @@ First run (verify-owners over all 267 readable owners): 50 proposals, 49 kept (B
 - Leads: The Parlor at La Maison Fête (a "members' game parlor"; its eight sessions were not imported), OLLI at UH Manoa (Honolulu), Shelter Island library and senior center, Bedford Playhouse, Northampton Parks & Rec, the Jewish Community of Amherst (the server filed both under "Florence, MA"), Larchmont library. The draft's town names were corrected by hand (the "City check" table showed Shelter Island Heights, Florence and UH Manoa campus).
 - Left out: Sun City Center Mah Jongg Club (members of the community association only), Suffolk Y (already ACTIVE).
 - `inbox-draft.mjs` could also accept "Mah Jongg card ... National Mah Jongg League" as an NMJL sentence.
+
+## 71. LLMO (2026-12-04)
+- Added: `/llms.txt`, an answer-first summary line and "Common questions" (FAQPage data) on city and state pages, FAQPage data on the FAQ guide, WebPage `dateModified` on city, state, group and teacher pages. Rules: docs/CITY_PAGE_POLICY.md §15.
+- Check in a few weeks: ask an assistant that cites sources (Perplexity, ChatGPT search, Gemini) "American mahjong near <city>" for ten cities and note whether mahjong-map.com is cited; Cloudflare's AI Crawl Control (dashboard) lists which AI crawlers fetched the site.

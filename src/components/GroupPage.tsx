@@ -13,6 +13,7 @@ import { splitPrice } from "@/lib/format";
 import { fillDescription } from "@/lib/seo";
 import { EventList } from "@/components/EventList";
 import { VerifiedNote } from "@/components/VerifiedNote";
+import { latestDate, webPageJsonLd } from "@/lib/page-meta";
 
 export type GroupKind = "club" | "teacher";
 
@@ -92,6 +93,7 @@ export async function GroupPageView({ kind, slug }: { kind: GroupKind; slug: str
   const hasStatePage = STATE_PAGE_CODES.includes(town.state);
 
   const jsonLd = [
+    webPageJsonLd({ name: `${row.name} | American Mahjong in ${town.name}, ${town.state}`, path: kind === "club" ? groupPath(row.slug) : teacherPath(row.slug), description: firstSentence(text, 160), dateModified: latestDate([row, ...upcoming]) }),
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",

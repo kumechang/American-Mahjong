@@ -14,6 +14,10 @@ import { fillDescription, DESCRIPTION_MIN, DESCRIPTION_MAX } from "@/lib/seo";
 import { STATE_PAGE_CODES, stateSlug } from "@/lib/states";
 import { stateName } from "@/lib/us-states";
 import { teacherHasPage, teacherPath } from "@/lib/groups";
+import { cityFaq } from "@/lib/faq";
+import { FaqSection } from "@/components/FaqSection";
+import { latestDate, monthYear, webPageJsonLd } from "@/lib/page-meta";
+import { pluralize } from "@/lib/format";
 
 // The D1 binding is only available at request time (in the Workers
 // runtime), not during `next build`, so this route can't be statically
@@ -361,7 +365,15 @@ export default async function CityPage({
   const nearbyCities = await getNearbyCities(city);
 
   const clubsItemList = buildClubsItemListJsonLd(city);
+  const checked = latestDate([...city.clubs, ...city.instructors, ...city.events]);
+  const faq = cityFaq(city.name, city.clubs, city.instructors, city.events);
+  const summary = `${[
+    city.clubs.length > 0 ? pluralize(city.clubs.length, "American Mahjong club") : null,
+    city.instructors.length > 0 ? pluralize(city.instructors.length, "teacher") : null,
+    city.events.length > 0 ? pluralize(city.events.length, "upcoming event") : null,
+  ].filter(Boolean).join(", ")} in ${city.name}, ${city.state}${checked ? `. Listings last checked ${monthYear(checked)}.` : "."}`;
   const jsonLd = [
+    webPageJsonLd({ name: `American Mahjong in ${city.name}`, path: `/cities/${city.slug}`, description: summary, dateModified: checked }),
     buildBreadcrumbJsonLd(city),
     ...(clubsItemList ? [clubsItemList] : []),
     ...buildClubsJsonLd(city),
@@ -381,6 +393,7 @@ export default async function CityPage({
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
         American Mahjong in {city.name}
       </h1>
+      <p className="mt-3 text-lg text-zinc-800 dark:text-zinc-200">{summary}</p>
       <p className="mt-3 text-zinc-600 dark:text-zinc-400">
         Clubs, lessons, and events near {city.name}, {city.state} — filter
         by beginner-friendly, free, lessons, open play, or social.
@@ -530,6 +543,8 @@ export default async function CityPage({
           <EventList events={city.events} />
         )}
       </section>
+
+      <FaqSection items={faq} />
 
       {nearbyCities.length > 0 && (
         <section className="mt-12">
