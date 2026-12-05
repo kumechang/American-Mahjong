@@ -1,0 +1,3 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+2026 Mojo Membership — Event #2,Carlisle,PA,2026-12-31,00:01,,Covered by a membership,Mahj Mojo,,OTHER,FALSE,,https://mahj-mojo.bamgoodtime.com/events/799d7a6b-d444-4ffc-aee1-7b526a832939,https://mahj-mojo.bamgoodtime.com/events/799d7a6b-d444-4ffc-aee1-7b526a832939,2026-12-05,ACTIVE
+Mahj Mojo 101 (EVENING),Carlisle,PA,2027-02-03,18:30,,Carlisle PA or surrounding area,Mahj Mojo,,LESSON,TRUE,60,https://mahj-mojo.bamgoodtime.com/events/7bcd08ec-5408-447d-aaa2-1d11a1394e88,https://mahj-mojo.bamgoodtime.com/events/7bcd08ec-5408-447d-aaa2-1d11a1394e88,2026-12-05,NEEDS_REVIEW
