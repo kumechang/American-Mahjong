@@ -1,0 +1,2 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Beginner 101 Lesson,Billings,MT,2027-02-03,18:00,,Montana Mahj,Montana Mahj,,LESSON,TRUE,60,https://montana-mahj.bamgoodtime.com/events/cfea7fc7-827d-4879-a2aa-ae7c819ae5fb,https://montana-mahj.bamgoodtime.com/events/cfea7fc7-827d-4879-a2aa-ae7c819ae5fb,2026-12-05,ACTIVE
