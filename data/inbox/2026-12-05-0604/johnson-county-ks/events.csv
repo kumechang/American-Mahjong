@@ -1,0 +1,3 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Merry Mahj,Kansas City,MO,2026-12-07,18:00,21:00,Strang Hall,Strang Hall Mahjong Events (Overland Park),,SOCIAL,TRUE,,https://ma.to/event/merry-mahj-07-dec-2026,https://ma.to/event/merry-mahj-07-dec-2026,2026-12-05,NEEDS_REVIEW
+Mahj for Money (Mahjong KC),Kansas City,MO,2026-12-28,18:00,20:00,Strang Hall,Strang Hall Mahjong Events (Overland Park),Aimee Patton,SOCIAL,FALSE,,https://www.eventbrite.com/e/mahj-for-money-tickets-2004969914988,https://www.eventbrite.com/e/mahj-for-money-tickets-2004969914988,2026-12-05,NEEDS_REVIEW
