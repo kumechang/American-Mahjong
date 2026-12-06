@@ -1,0 +1,20 @@
+[
+ {
+  "type": "club",
+  "slug": "evergreen-mountain-mahjong",
+  "name": "Mountain Mahjong",
+  "city": "Evergreen",
+  "state": "CO",
+  "evidence": "Join us for a FREE American Mahjong Open Play!",
+  "url": "https://mountain-mahjong.bamgoodtime.com/events/dbff809b-c1af-44d7-b8d5-fe0740bae2fa"
+ },
+ {
+  "type": "club",
+  "slug": "franklin-lakes-lit-mahjong",
+  "name": "LIT Mahjong",
+  "city": "Franklin Lakes",
+  "state": "NJ",
+  "evidence": "Monday, December 14 • First tiles, first hand. Learn the suits and honors, set up the table, read the National Mah Jongg League card, and play an open-hand practice round.",
+  "url": "https://lit-mahjong.bamgoodtime.com"
+ }
+]
