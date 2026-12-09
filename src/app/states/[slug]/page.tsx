@@ -13,6 +13,7 @@ import { pluralize } from "@/lib/format";
 import { fillDescription } from "@/lib/seo";
 import { stateFaq } from "@/lib/faq";
 import { FaqSection } from "@/components/FaqSection";
+import { GuideLinks } from "@/components/GuideLinks";
 import { latestDate, monthYear, webPageJsonLd } from "@/lib/page-meta";
 import { groupHasPage, teacherHasPage, groupPath, teacherPath } from "@/lib/groups";
 
@@ -134,6 +135,7 @@ export default async function StatePage({ params }: PageProps<"/states/[slug]">)
         <Link href="/learn/what-is-american-mahjong" className="underline hover:no-underline">What Is American Mahjong?</Link> and the{" "}
         <Link href="/learn/beginner-guide" className="underline hover:no-underline">Beginner Guide</Link> before your first visit.
       </p>
+      <GuideLinks />
 
       {state.published.length > 0 && (
         <section className="mt-12">

@@ -16,6 +16,7 @@ import { stateName } from "@/lib/us-states";
 import { teacherHasPage, teacherPath } from "@/lib/groups";
 import { cityFaq } from "@/lib/faq";
 import { FaqSection } from "@/components/FaqSection";
+import { GuideLinks } from "@/components/GuideLinks";
 import { latestDate, monthYear, webPageJsonLd } from "@/lib/page-meta";
 import { pluralize } from "@/lib/format";
 
@@ -446,6 +447,7 @@ export default async function CityPage({
             before your first visit. Times and places change, so check the
             event page before you go.
           </p>
+          <GuideLinks />
         </section>
       )}
 

@@ -13,6 +13,7 @@ import { splitPrice } from "@/lib/format";
 import { fillDescription } from "@/lib/seo";
 import { EventList } from "@/components/EventList";
 import { VerifiedNote } from "@/components/VerifiedNote";
+import { GuideLinks } from "@/components/GuideLinks";
 import { latestDate, webPageJsonLd } from "@/lib/page-meta";
 
 export type GroupKind = "club" | "teacher";
@@ -193,6 +194,7 @@ export async function GroupPageView({ kind, slug }: { kind: GroupKind; slug: str
         <Link href="/learn/what-is-american-mahjong" className="underline hover:no-underline">What Is American Mahjong?</Link> and the{" "}
         <Link href="/learn/beginner-guide" className="underline hover:no-underline">Beginner Guide</Link>.
       </p>
+      <GuideLinks />
 
       {upcoming.length > 0 && (
         <section className="mt-12">
