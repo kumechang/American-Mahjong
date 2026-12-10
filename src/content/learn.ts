@@ -1,5 +1,6 @@
 import type { DiagramId } from "@/components/diagrams";
 import { EXTRA_META, EXTRA_TOPICS } from "@/content/learn-extra";
+import { MORE_META, MORE_TOPICS } from "@/content/learn-more";
 
 export type LearnSection =
   | { type: "diagram"; id: DiagramId }
@@ -562,5 +563,5 @@ const BASE_TOPICS: Record<string, LearnTopic> = {
 };
 
 // The first eight guides plus the ones in learn-extra.ts (shown in this order in the index and in the previous / next links).
-export const LEARN_TOPIC_META: LearnTopicMeta[] = [...BASE_TOPIC_META, ...EXTRA_META];
-export const LEARN_TOPICS: Record<string, LearnTopic> = { ...BASE_TOPICS, ...EXTRA_TOPICS };
+export const LEARN_TOPIC_META: LearnTopicMeta[] = [...BASE_TOPIC_META, ...EXTRA_META, ...MORE_META];
+export const LEARN_TOPICS: Record<string, LearnTopic> = { ...BASE_TOPICS, ...EXTRA_TOPICS, ...MORE_TOPICS };

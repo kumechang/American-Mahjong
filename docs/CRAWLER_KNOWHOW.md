@@ -484,3 +484,8 @@ First run (verify-owners over all 267 readable owners): 50 proposals, 49 kept (B
 - `inbox-draft.mjs` reported Mahj Society as DUP of "The Mahjong Society" (Chicago): `norm()` strips "the", "mahjong" and "society" leaves nothing to tell two groups apart. A match across different states or cities should never be a DUP; read DUP rows once before skipping them. The draft also filed its events under Chicago.
 - Not promoted: Suffolk Y JCC Mahjong Club (the same class as the ACTIVE "Suffolk Y JCC Mah Jongg Classes" row; $160, $120 for members, so open to non-members).
 - Leads: Huntington board-game cafe, Patchogue YMCA, Windward (Kailua), Kittery adult education (the server wrote the town as "ME"), four teachers (Commack, Buffalo Grove, Chamblee, Eatonton).
+
+## 75. Eight more Learn guides (2026-12-10)
+- `src/content/learn-more.ts`, after the nine of §68: the tiles explained, the card's sections explained, what lessons and play cost, how to find a group, practicing at home, strategy tips, calling and exposures, leagues and tournaments. The Learn index now has 25 guides.
+- The cost guide uses the prices listed on this site's sessions on 2026-12-10 (about 720 lesson sessions and 1,500 open play sessions with a price): lessons median $50 (middle half $39 to $69), open play median about $18 ($10 to $25), tournaments median $65. Refresh the numbers (query `Event.price` by `eventType`, ACTIVE, price > 0) when the guide is revised; a third to a half of sessions list no price.
+- `GuideLinks` (every city, state, group and teacher page) now links seven guides, including the cost and find-a-group guides.

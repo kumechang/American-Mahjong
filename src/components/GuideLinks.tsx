@@ -7,6 +7,8 @@ const GUIDES = [
   { href: "/learn/your-first-class-or-open-play", label: "Your first class or open play" },
   { href: "/learn/buying-a-mahjong-set", label: "Buying a set" },
   { href: "/learn/common-beginner-mistakes", label: "Common beginner mistakes" },
+  { href: "/learn/american-mahjong-lesson-costs", label: "What it costs" },
+  { href: "/learn/how-to-find-a-mahjong-group", label: "Finding a group" },
   { href: "/learn/american-mahjong-faq", label: "FAQ" },
 ];
 
