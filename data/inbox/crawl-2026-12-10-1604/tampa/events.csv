@@ -1,0 +1,2 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+"Mind, Body, Mahjong!",Tampa,FL,2027-01-06,17:00,,"Spectra Wellness, 504 N Reo St, Tampa, FL 33609",Spectra Wellness,,OTHER,FALSE,22,https://www.eventbrite.com/e/mind-body-mahjong-tickets-2006347772196,https://www.eventbrite.com/e/mind-body-mahjong-tickets-2006347772196,2026-12-10,NEEDS_REVIEW
