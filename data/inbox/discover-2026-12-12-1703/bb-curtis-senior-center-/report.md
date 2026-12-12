@@ -1,0 +1,9 @@
+# Curtis Senior Center, : BamBuddies discovery (2026-12-12)
+
+**This city is not on the site yet** (it may belong to a nearby metro page).
+
+## Leads from the BamBuddies directory
+- Group: Don & Marie Curtis Senior Center — Mah Jongg (Curtis Senior Center, 615 West Park Ave): Thursdays & Fridays 9:00 AM–12:00 PM
+
+## Next step
+Find each one's own page, confirm American / NMJL and a dated session, then promote. Rows here are NEEDS_REVIEW by design; the directory is a lead, not a source.
