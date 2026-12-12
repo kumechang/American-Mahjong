@@ -1,0 +1,6 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Mahjong 101,Tuscaloosa,AL,2026-12-17,18:00,20:00,Tuscaloosa Mahjong Parlor,Tuscaloosa Mahjong Parlor,,LESSON,TRUE,60,https://tuscaloosa-mahjong-parlor.bamgoodtime.com,https://tuscaloosa-mahjong-parlor.bamgoodtime.com,2026-12-12,ACTIVE
+Mahjong 101,Tuscaloosa,AL,2027-01-12,18:00,20:00,Tuscaloosa Mahjong Parlor,Tuscaloosa Mahjong Parlor,,LESSON,TRUE,60,https://tuscaloosa-mahjong-parlor.bamgoodtime.com,https://tuscaloosa-mahjong-parlor.bamgoodtime.com,2026-12-12,ACTIVE
+Mahjong 101,Tuscaloosa,AL,2027-01-14,10:00,12:00,Tuscaloosa Mahjong Parlor,Tuscaloosa Mahjong Parlor,,LESSON,TRUE,60,https://tuscaloosa-mahjong-parlor.bamgoodtime.com,https://tuscaloosa-mahjong-parlor.bamgoodtime.com,2026-12-12,ACTIVE
+Mob Wife Mahjong,Tuscaloosa,AL,2027-01-14,18:00,20:00,Tuscaloosa Mahjong Parlor,Tuscaloosa Mahjong Parlor,,SOCIAL,FALSE,20,https://tuscaloosa-mahjong-parlor.bamgoodtime.com,https://tuscaloosa-mahjong-parlor.bamgoodtime.com,2026-12-12,NEEDS_REVIEW
+Mahjong 102,Tuscaloosa,AL,2027-01-19,18:00,20:00,Tuscaloosa Mahjong Parlor,Tuscaloosa Mahjong Parlor,,LESSON,TRUE,60,https://tuscaloosa-mahjong-parlor.bamgoodtime.com,https://tuscaloosa-mahjong-parlor.bamgoodtime.com,2026-12-12,ACTIVE
