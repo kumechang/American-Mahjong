@@ -1,0 +1,7 @@
+# Berkeley, CA: event crawler (2026-12-13)
+
+## New events
+- 2026-12-18 13:00 American Style - Mah Jongg (Hillside Club) [NEEDS_REVIEW]
+
+## Notes
+- 0 events parsed from bgt:https://berkeley-mahjong-toby-salk.bamgoodtime.com for "Mah Jongg for Everyone" (nothing listed, or the page layout changed)
