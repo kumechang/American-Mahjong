@@ -1,0 +1,2 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+OPEN PLAY - NMJL American,Vienna,VA,2027-01-01,10:00,,The Bamboo Room,The Bamboo Room,,OPEN_PLAY,FALSE,25,https://thebambooroom.bamgoodtime.com/events/ffa87ee8-7649-4d78-9342-70502b6a9bb5,https://thebambooroom.bamgoodtime.com/events/ffa87ee8-7649-4d78-9342-70502b6a9bb5,2026-12-13,ACTIVE
