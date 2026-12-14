@@ -1,0 +1,4 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+American Mah Jongg (Wednesdays),Charlottesville,VA,2026-12-16,12:30,15:30,The Center at Belvedere,The Center at Belvedere — American Mah Jongg,,OPEN_PLAY,FALSE,,,https://www.thecentercville.org/calendar,2026-12-14,NEEDS_REVIEW
+American Mah Jongg (Thursdays),Charlottesville,VA,2026-12-17,14:30,16:30,The Center at Belvedere,The Center at Belvedere — American Mah Jongg,,OPEN_PLAY,FALSE,,,https://www.thecentercville.org/calendar,2026-12-14,NEEDS_REVIEW
+American Mah Jongg (Fridays),Charlottesville,VA,2026-12-18,12:30,15:30,The Center at Belvedere,The Center at Belvedere — American Mah Jongg,,OPEN_PLAY,FALSE,,,https://www.thecentercville.org/calendar,2026-12-14,NEEDS_REVIEW
