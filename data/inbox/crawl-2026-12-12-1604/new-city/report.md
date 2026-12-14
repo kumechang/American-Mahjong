@@ -1,0 +1,7 @@
+# New City, NY: event crawler (2026-12-12)
+
+## New events
+- none
+
+## Notes
+- 0 events parsed from bgt:https://mahjongmamassocialclub.bamgoodtime.com for "Mahjong Mamas’ Social Club" (nothing listed, or the page layout changed)

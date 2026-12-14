@@ -1,0 +1,38 @@
+[
+ {
+  "type": "club",
+  "slug": "huntington-mahjong-on-main-main-st-board-game-cafe",
+  "name": "Mahjong on Main (Main St. Board Game Cafe)",
+  "city": "Huntington",
+  "state": "NY",
+  "evidence": "Learn American-style Mahjong with professional Mahjong instructor Lorie Siegel. This four-session class will teach you everything you need to know to play this classic game. Come on your own or with friends.",
+  "url": "https://www.mainstboardgamecafe.com/events"
+ },
+ {
+  "type": "club",
+  "slug": "huntsville-huntsville-mahjong-collective",
+  "name": "Huntsville Mahjong Collective",
+  "city": "Huntsville",
+  "state": "AL",
+  "evidence": "We’re Sarah & Stephenie —educators and neighbor-friends turned mahjong hostesses creating joyful spaces where women connect through American mahjong, meaningful hosting, and local flair — one tile, one table, and one themed night at a time.",
+  "url": "https://huntsvillemahjongcollective.com/"
+ },
+ {
+  "type": "instructor",
+  "slug": "huntsville-wannamahj",
+  "name": "Wannamahj",
+  "city": "Huntsville",
+  "state": "AL",
+  "evidence": "Build memory, math and strategy skills through a fun game! We teach the basics of mahjong, tile matching, all about the National Mahjong League and how to build confidence to play at any table! This game is truly great for everyone!",
+  "url": "https://www.wannamahj.com/lessons"
+ },
+ {
+  "type": "club",
+  "slug": "jacksonville-mahj-club-904",
+  "name": "Mahj Club 904",
+  "city": "Jacksonville",
+  "state": "FL",
+  "evidence": "-Traditional play using the 2026 NMJL card, without blanks.",
+  "url": "https://mahj-club-904.bamgoodtime.com"
+ }
+]

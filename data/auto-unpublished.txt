@@ -2,7 +2,6 @@ birmingham
 bonita-springs
 champaign
 cumming
-downers-grove
 georgetown
 greensboro
 haddonfield

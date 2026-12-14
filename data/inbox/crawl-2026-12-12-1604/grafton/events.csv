@@ -1,0 +1,2 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Open Play,Grafton,MA,2027-02-10,17:30,,"2 South Street, Grafton MA",Central MA Mahjong,,OPEN_PLAY,FALSE,10,https://central-ma-mahjong.bamgoodtime.com/events/79dbe679-f6fa-4108-8869-89f6582162ea,https://central-ma-mahjong.bamgoodtime.com/events/79dbe679-f6fa-4108-8869-89f6582162ea,2026-12-12,ACTIVE

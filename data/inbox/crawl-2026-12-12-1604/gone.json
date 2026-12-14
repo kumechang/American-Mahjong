@@ -1,0 +1,72 @@
+[
+ {
+  "slug": "salem-introduction-to-american-mahjong-20270123",
+  "name": "Introduction to American Mahjong",
+  "date": "2027-01-23",
+  "owner": "Rocky Pines Mahjong",
+  "city": "Salem"
+ },
+ {
+  "slug": "vienna-open-play-nmjl-american-20261223",
+  "name": "OPEN PLAY - NMJL American",
+  "date": "2026-12-23",
+  "owner": "The Bamboo Room",
+  "city": "Vienna"
+ },
+ {
+  "slug": "vienna-open-play-nmjl-american-copy-20261223",
+  "name": "OPEN PLAY - NMJL American (Copy)",
+  "date": "2026-12-23",
+  "owner": "The Bamboo Room",
+  "city": "Vienna"
+ },
+ {
+  "slug": "vienna-beginner-s-open-play-nmjl-american-20261223",
+  "name": "BEGINNER'S OPEN PLAY - NMJL American",
+  "date": "2026-12-23",
+  "owner": "The Bamboo Room",
+  "city": "Vienna"
+ },
+ {
+  "slug": "vienna-mahjong-102-20261229",
+  "name": "MAHJONG 102",
+  "date": "2026-12-29",
+  "owner": "The Bamboo Room",
+  "city": "Vienna"
+ },
+ {
+  "slug": "gladstone-tuesday-open-play-event-8-20261215",
+  "name": "Tuesday Open Play — Event #8",
+  "date": "2026-12-15",
+  "owner": "The Lucky League",
+  "city": "Gladstone"
+ },
+ {
+  "slug": "gladstone-wednesday-open-play-event-8-20261216",
+  "name": "Wednesday Open Play — Event #8",
+  "date": "2026-12-16",
+  "owner": "The Lucky League",
+  "city": "Gladstone"
+ },
+ {
+  "slug": "gladstone-thursday-open-play-event-7-20261217",
+  "name": "Thursday Open Play — Event #7",
+  "date": "2026-12-17",
+  "owner": "The Lucky League",
+  "city": "Gladstone"
+ },
+ {
+  "slug": "gladstone-friday-open-play-event-8-20261218",
+  "name": "Friday Open Play — Event #8",
+  "date": "2026-12-18",
+  "owner": "The Lucky League",
+  "city": "Gladstone"
+ },
+ {
+  "slug": "gladstone-saturday-open-play-event-8-20261219",
+  "name": "Saturday Open Play — Event #8",
+  "date": "2026-12-19",
+  "owner": "The Lucky League",
+  "city": "Gladstone"
+ }
+]

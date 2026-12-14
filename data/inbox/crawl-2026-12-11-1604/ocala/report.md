@@ -1,0 +1,7 @@
+# Ocala, FL: event crawler (2026-12-11)
+
+## New events
+- none
+
+## Notes
+- 0 events parsed from bgt:https://mahjong-mama.bamgoodtime.com for "Mahjong Mama" (nothing listed, or the page layout changed)
