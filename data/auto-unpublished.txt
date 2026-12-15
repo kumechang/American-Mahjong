@@ -1,6 +1,7 @@
 birmingham
 bonita-springs
 champaign
+cherry-hill
 cumming
 georgetown
 greensboro
@@ -13,6 +14,7 @@ kansas-city
 knoxville
 little-elm
 memphis
+myrtle-beach
 new-orleans
 new-york
 north-shore

@@ -1,0 +1,128 @@
+[
+ {
+  "type": "club",
+  "slug": "andover-the-hidden-parlor",
+  "name": "The Hidden Parlor",
+  "city": "Andover",
+  "state": "MA",
+  "evidence": "Come with friends, or come to meet some. Players are seated thoughtfully, and all who know the game are welcome. Please bring your current NMJL card.",
+  "url": "https://the-hidden-parlor.bamgoodtime.com"
+ },
+ {
+  "type": "club",
+  "slug": "arlington-mahjong-with-maria",
+  "name": "Mahjong with Maria",
+  "city": "Arlington",
+  "state": "VA",
+  "evidence": "How to navigate the National Mah Jongg League card.",
+  "url": "https://mahjong-with-maria.bamgoodtime.com/events/ccf8533b-c505-4d64-a62e-c6adf53df8e9"
+ },
+ {
+  "type": "instructor",
+  "slug": "chamblee-beverley-segel",
+  "name": "Beverley Segel",
+  "city": "Chamblee",
+  "state": "GA",
+  "evidence": "AMERICAN MAH JONGG",
+  "url": "https://mahjlife.com/about/"
+ },
+ {
+  "type": "club",
+  "slug": "chicago-sparrow-8",
+  "name": "Sparrow 8",
+  "city": "Chicago",
+  "state": "IL",
+  "evidence": "- How to read the National Mah Jongg League card, and how to pick a hand to aim for",
+  "url": "https://sparrow8.bamgoodtime.com/events/c2473e48-a209-4601-9984-bad6b38cbfd3"
+ },
+ {
+  "type": "club",
+  "slug": "kansas-city-olive-tree-kc-mahjong-classes-open-play",
+  "name": "Olive Tree KC - Mahjong Classes & Open Play",
+  "city": "Kansas City",
+  "state": "MO",
+  "evidence": "American Mahjong instruction by certified instructor Katie Duffy. Beginner classes and open play sessions. Classes include NMJL card.",
+  "url": "https://www.mahjnearme.com/games/overland-park-ks/olive-tree-kc-mahjong-classes-open-play"
+ },
+ {
+  "type": "club",
+  "slug": "littleton-mahj-in-the-mountains",
+  "name": "Mahj in the Mountains",
+  "city": "Littleton",
+  "state": "NH",
+  "evidence": "- Understanding the National Mah Jongg League card",
+  "url": "https://mahj-in-the-mountains.bamgoodtime.com/events/73e759fa-141d-49ad-a8ee-c80e4db95533"
+ },
+ {
+  "type": "club",
+  "slug": "long-beach-newbie-mahjong",
+  "name": "Newbie Mahjong",
+  "city": "Long Beach",
+  "state": "CA",
+  "evidence": "Beginner-Friendly American Mahjong",
+  "url": "https://newbie-mahjong.bamgoodtime.com"
+ },
+ {
+  "type": "club",
+  "slug": "new-york-lessons-with-mahjongg-ken",
+  "name": "Lessons with Mahjongg Ken",
+  "city": "New York",
+  "state": "NY",
+  "evidence": "NMJL Meetup Event",
+  "url": "https://lessons-with-mahjongg-ken.bamgoodtime.com"
+ },
+ {
+  "type": "club",
+  "slug": "newnan-peachtree-mahjong-club-open-hand-mahjong",
+  "name": "Peachtree Mahjong Club/ Open Hand Mahjong",
+  "city": "Newnan",
+  "state": "GA",
+  "evidence": "Fun holiday themed open play with some naughty and nice twists! Table set ups provided, just bring your NMJL card. Open to all players with a working knowledge of game play and rules who can play independently.",
+  "url": "https://open-hand-mahjong.bamgoodtime.com/events/566aec81-ccee-4d2f-956a-7002c2407649"
+ },
+ {
+  "type": "club",
+  "slug": "northampton-northampton-parks-rec-american-mah-jongg",
+  "name": "Northampton Parks & Rec - American Mah Jongg",
+  "city": "Northampton",
+  "state": "MA",
+  "evidence": "American Mah Jongg | Northampton, MA - Official Website",
+  "url": "https://www.northamptonma.gov/1982/American-Mah-Jongg"
+ },
+ {
+  "type": "club",
+  "slug": "st-louis-arch-ivory",
+  "name": "Arch & Ivory",
+  "city": "St. Louis",
+  "state": "MO",
+  "evidence": "Official 2026 National Mah Jongg League card",
+  "url": "https://arch-ivory.bamgoodtime.com/events/89583fa2-9c76-4798-8a02-3fbaf38a52df"
+ },
+ {
+  "type": "club",
+  "slug": "walnut-creek-walnut-creek-lavender-mah-jongg-club",
+  "name": "Walnut Creek Lavender Mah Jongg Club",
+  "city": "Walnut Creek",
+  "state": "CA",
+  "evidence": "Walnut Creek, CA American Mah Jongg Community",
+  "url": "https://contra-costa-lavendar-mah-jongg-club.bamgoodtime.com"
+ },
+ {
+  "type": "club",
+  "slug": "west-boxford-mahj-main-co",
+  "name": "Mahj & Main Co",
+  "city": "West Boxford",
+  "state": "MA",
+  "evidence": "Players must know how to play American Mahjong. Reservations required.",
+  "url": "https://mahjandmainco.bamgoodtime.com/events/9c454fb3-45c0-4884-bb35-31970a186e98"
+ },
+ {
+  "type": "club",
+  "slug": "westborough-southborough-public-library-american-mah-jongg-meetup",
+  "name": "Southborough Public Library - American Mah Jongg Meetup",
+  "city": "Westborough",
+  "state": "MA",
+  "evidence": "Calling all novice and experienced players of Mah Jongg to our new bi-monthly Mah Jongg program! The Library is excited to offer space for our users to explore Mah Jongg. A knowledge of American Mah Jongg rules and your own National Mah Jon",
+  "url": "https://www.mysouthborough.com/2025/10/03/american-mah-jongg-meetup/"
+ }
+]
