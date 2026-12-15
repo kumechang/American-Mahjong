@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 export const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 export const today = arg("today") ?? new Date().toISOString().slice(0, 10);
 export const UA = "Mozilla/5.0 (compatible; MahjongMapBot/1.0; +https://mahjong-map.com/about)";
-const MAX_PAGES = 1500;
+const MAX_PAGES = Number(process.env.MAX_PAGES ?? 1500);
 
 export const q = (sql) =>
   JSON.parse(
@@ -49,9 +49,10 @@ export async function get(url) {
   if (pagesFetched >= MAX_PAGES) throw new Error("page cap reached");
   const rawHost = new URL(url).host;
   const host = /(^|\.)bamgoodtime\.com$/.test(rawHost) ? "bamgoodtime.com" : rawHost; // one polite queue for all its club sites
-  const wait = 1000 - (Date.now() - (lastFetch.get(host) ?? 0));
-  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-  lastFetch.set(host, Date.now());
+  // reserve the next slot for this host before waiting, so parallel callers queue up one second apart
+  const slot = Math.max(Date.now(), (lastFetch.get(host) ?? 0) + 1000);
+  lastFetch.set(host, slot);
+  if (slot > Date.now()) await new Promise((r) => setTimeout(r, slot - Date.now()));
   pagesFetched++;
   // a busy site answers 429/5xx or stalls now and then: try up to three times (2 s, then 5 s apart) before giving up
   let lastErr;
@@ -365,9 +366,10 @@ export async function closeBrowser() {
 export async function render(url) {
   if (pagesFetched >= MAX_PAGES) throw new Error("page cap reached");
   const host = new URL(url).host;
-  const wait = 1000 - (Date.now() - (lastFetch.get(host) ?? 0));
-  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-  lastFetch.set(host, Date.now());
+  // reserve the next slot for this host before waiting, so parallel callers queue up one second apart
+  const slot = Math.max(Date.now(), (lastFetch.get(host) ?? 0) + 1000);
+  lastFetch.set(host, slot);
+  if (slot > Date.now()) await new Promise((r) => setTimeout(r, slot - Date.now()));
   pagesFetched++;
   const page = await (await browser()).newPage({ userAgent: "MahjongMapBot/1.0 (+https://mahjong-map.com/about)" }); // honest, but without the "Mozilla/5.0 (compatible; ...)" prefix some firewalls block outright
   try {

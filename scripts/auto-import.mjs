@@ -149,7 +149,7 @@ for (const g of gone) {
 }
 
 // ---------- promotions proposed by scripts/verify-owners.mjs (the owner's own page says American / NMJL) ----------
-const MAX_PROMOTIONS = 40;
+const MAX_PROMOTIONS = Number(arg("max-promotions") ?? 40); // a full verify pass (verify-owners-full.yml) raises it; the PR is then reviewed by a person
 const promoted = [];
 const promoteSql = [];
 for (const p of promote.slice(0, MAX_PROMOTIONS)) {
