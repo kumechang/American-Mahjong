@@ -16,3 +16,6 @@ del webb etown mah jongg interest group
 # Ladder leagues whose members arrange matches in homes or cafes: no public venue
 arlington/arlington mahj muddle
 plano/plano mahj muddle
+# Held back 2026-12-15: own page gives only an NMJL card line, no sessions or venue; look at the live page before promoting
+st-louis/arch ivory
+new-york/lessons with mahjongg ken
