@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Checks NEEDS_REVIEW clubs and instructors against their OWN pages and proposes promotions to ACTIVE.
 //
-//   node scripts/verify-owners.mjs [--limit=60] [--step=N] [--out-dir=data/inbox/verify-<stamp>] [--dry-run]
+//   node scripts/verify-owners.mjs [--limit=60] [--step=N] [--all] [--concurrency=1] [--out-dir=data/inbox/verify-<stamp>] [--dry-run]
+//   --all checks every readable owner in one run (ignores --limit/--step); --concurrency=N reads N owners at a time
+//   (different hosts in parallel, still one request per second per host).
 //
 // A club or teacher is proposed only when a page on its own site (home page plus up to three pages named about / class / lesson /
 // learn / play / event / schedule) says, in a line of its own words, that it teaches or plays American mahjong or follows the
@@ -39,7 +41,9 @@ const rows = [
 // each run takes its own slice, so a full pass happens over several runs
 const step = Number(arg("step") ?? Math.floor(Date.parse(today) / 864e5));
 const start = rows.length ? (step * limit) % rows.length : 0;
-const todays = [...rows, ...rows].slice(start, start + Math.min(limit, rows.length));
+const all = process.argv.includes("--all");
+const concurrency = Math.max(1, Number(arg("concurrency") ?? 1));
+const todays = all ? rows : [...rows, ...rows].slice(start, start + Math.min(limit, rows.length));
 
 const AMERICAN = /\bamerican\b.{0,50}\bmah[\s-]?jong+g?\b|\bmah[\s-]?jong+g?\b.{0,50}\bamerican\b|\bnmj?l\b|\bnational mah[\s-]?jong+g?\s+league\b|\bamerican[\s-]style\b/i;
 const BOILERPLATE = /bam good time|bamgoodtime|find your club|start a club|powered by|all rights reserved|cookie|black american/i;
@@ -76,11 +80,18 @@ async function evidenceFor(o) {
 
 const found = [];
 let checked = 0;
-for (const o of todays) {
-  const ev = await evidenceFor(o).catch(() => null);
-  checked++;
-  if (ev) found.push({ type: o.type, slug: o.slug, name: o.name, city: o.city, state: o.state, evidence: ev.line.slice(0, 240), url: ev.url });
+let next = 0;
+async function worker() {
+  while (next < todays.length) {
+    const o = todays[next++];
+    const ev = await evidenceFor(o).catch(() => null);
+    checked++;
+    if (ev) found.push({ type: o.type, slug: o.slug, name: o.name, city: o.city, state: o.state, evidence: ev.line.slice(0, 240), url: ev.url });
+    if (all && checked % 50 === 0) console.error(`checked ${checked}/${todays.length}, proposed ${found.length}`);
+  }
 }
+await Promise.all(Array.from({ length: Math.min(concurrency, Math.max(todays.length, 1)) }, worker));
+found.sort((a, b) => a.slug.localeCompare(b.slug)); // same output whatever the order the pages came back in
 console.log(`# Owner verification ${today}\n\n- Owners with a readable own site: ${rows.length}; checked now: ${checked}\n- Proposed promotions: ${found.length}${found.length ? "\n" + found.map((f) => `  - ${f.name} (${f.city}, ${f.state}) [${f.type}]: "${f.evidence.slice(0, 140)}" ${f.url}`).join("\n") : ""}`);
 if (found.length === 0) process.exit(3);
 if (!dry) {

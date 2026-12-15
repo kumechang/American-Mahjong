@@ -1,0 +1,69 @@
+# 自サイトを持つ NEEDS_REVIEW の団体・講師を全件(約 500 件)まとめて確認し、ACTIVE の候補を PR にする。
+# 通常の auto-import は 1 回 40 件ずつなので一巡に約 6 日かかる。こちらは手動で 1 回だけ全件を回す。
+# 誤検出(例: タイルを売るだけの店)が混ざるので、自動マージはしない。人が PR の根拠の一文を見て取り込む。
+name: verify-owners-full
+on:
+  workflow_dispatch:
+    inputs:
+      concurrency:
+        description: 同時に読む団体の数(同じホストへは 1 秒に 1 回のまま)
+        default: "8"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx wrangler d1 migrations apply DB --local
+      - name: 全件確認する
+        id: verify
+        run: |
+          set +e
+          vid="verify-full-$(date -u +%Y-%m-%d-%H%M)"
+          MAX_PAGES=4000 node scripts/verify-owners.mjs --all --concurrency="${{ inputs.concurrency }}" --out-dir="data/inbox/$vid" | tee verify.md
+          rc=${PIPESTATUS[0]}
+          cat verify.md >> "$GITHUB_STEP_SUMMARY"
+          [ "$rc" -eq 0 ] && echo "vid=$vid" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: 取り込みマイグレーションを作る
+        id: imp
+        if: steps.verify.outputs.vid != ''
+        run: |
+          set +e
+          node scripts/auto-import.mjs --dirs="${{ steps.verify.outputs.vid }}" --max-promotions=400 --digest=digest.md | tee summary.md
+          rc=${PIPESTATUS[0]}
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" -eq 3 ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ "$rc" -eq 0 ] || exit "$rc"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: 空の DB から全マイグレーションを流して確かめる
+        if: steps.imp.outputs.changed == 'true'
+        run: |
+          rm -rf .wrangler/state
+          npx wrangler d1 migrations apply DB --local
+      - name: PR を作る(マージは人)
+        if: steps.imp.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="verify/full-$(date -u +%Y%m%d-%H%M)"
+          git checkout -b "$branch"
+          git add -A data migrations
+          git commit -m "Verify owners: full pass $(date -u +%Y-%m-%d)"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Verify owners: full pass $(date -u +%Y-%m-%d)" --body-file digest.md
