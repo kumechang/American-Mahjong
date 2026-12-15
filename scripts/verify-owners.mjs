@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks NEEDS_REVIEW clubs and instructors against their OWN pages and proposes promotions to ACTIVE.
 //
-//   node scripts/verify-owners.mjs [--limit=60] [--step=N] [--all] [--concurrency=1] [--out-dir=data/inbox/verify-<stamp>] [--dry-run]
+//   node scripts/verify-owners.mjs [--limit=60] [--step=N] [--all] [--concurrency=1] [--sites=sites.json] [--out-dir=data/inbox/verify-<stamp>] [--dry-run]
 //   --all checks every readable owner in one run (ignores --limit/--step); --concurrency=N reads N owners at a time
 //   (different hosts in parallel, still one request per second per host).
 //
@@ -33,10 +33,13 @@ const skipped = (o) => skipList.some((s) => s === o.citySlug || s === norm(o.nam
 const DIRECTORY = /bamgoodtime\.com\/(clubs|mahjong-clubs)|bambuddies|orderofthetile|mahjonggmaven|mahjong4friends|themahjongline|americanmahjonggassociation|wherethewindsblow|facebook\.com|instagram\.com|tiktok|youtube|google\.|linktr\.ee|eventbrite|meetup\.com|calendly|bookwhen/i;
 const siteOf = (o) => [o.website, o.sourceUrl].find((u) => u && /^https?:\/\//.test(u) && !DIRECTORY.test(u));
 
+// --sites=<sites.json from find-sites.mjs>: websites found by search, used for owners that have none yet
+const found_sites = arg("sites") ? new Map(JSON.parse(readFileSync(arg("sites"), "utf8")).map((s) => [`${s.type}|${s.slug}`, s.website])) : new Map();
 const rows = [
   ...q(`SELECT x.id, x.slug, x.name, x.website, x.sourceUrl, c.name AS city, c.state, c.slug AS citySlug FROM Club x JOIN City c ON c.id = x.cityId WHERE x.status = 'NEEDS_REVIEW'`).map((o) => ({ ...o, type: "club" })),
   ...q(`SELECT x.id, x.slug, x.name, x.website, x.sourceUrl, c.name AS city, c.state, c.slug AS citySlug FROM Instructor x JOIN City c ON c.id = x.cityId WHERE x.status = 'NEEDS_REVIEW'`).map((o) => ({ ...o, type: "instructor" })),
-].filter((o) => siteOf(o) && !skipped(o) && (!only || only.has(o.slug.toLowerCase()))).sort((a, b) => a.slug.localeCompare(b.slug));
+].map((o) => (found_sites.has(`${o.type}|${o.slug}`) && !siteOf(o) ? { ...o, website: found_sites.get(`${o.type}|${o.slug}`) } : o))
+  .filter((o) => siteOf(o) && !skipped(o) && (!only || only.has(o.slug.toLowerCase()))).sort((a, b) => a.slug.localeCompare(b.slug));
 
 // each run takes its own slice, so a full pass happens over several runs
 const step = Number(arg("step") ?? Math.floor(Date.parse(today) / 864e5));
