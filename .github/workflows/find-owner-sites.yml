@@ -1,0 +1,89 @@
+# 公式サイトが分からない NEEDS_REVIEW の団体・講師(BamBuddies だけの候補など)の自サイトを検索で探し、
+# 見つかったものをその場で verify-owners で確認して、サイトの登録と ACTIVE の候補を 1 つの PR にする。
+# 手動で実行する。1 回に limit 件ずつ(offset で続きから)。自動マージはしない: 検索結果の取り違えを人が PR で見る。
+# 検索は Brave Search API(リポジトリの secret BRAVE_API_KEY があるとき)、なければ DuckDuckGo の HTML。
+# DuckDuckGo が GitHub の IP を弾いたときは途中で止まり、その旨をサマリーに書く。
+name: find-owner-sites
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 1 回に検索する件数
+        default: "300"
+      offset:
+        description: 何件目から(続きを回すとき)
+        default: "0"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx wrangler d1 migrations apply DB --local
+      - name: 公式サイトを検索で探す
+        id: find
+        env:
+          BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
+        run: |
+          set +e
+          sid="sites-$(date -u +%Y-%m-%d-%H%M)"
+          node scripts/find-sites.mjs --limit="${{ inputs.limit }}" --offset="${{ inputs.offset }}" --out-dir="data/inbox/$sid" | tee find.md
+          rc=${PIPESTATUS[0]}
+          cat find.md >> "$GITHUB_STEP_SUMMARY"
+          [ "$rc" -eq 0 ] && echo "sid=$sid" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: 見つけたサイトをその場で確認する
+        id: verify
+        if: steps.find.outputs.sid != ''
+        run: |
+          set +e
+          vid="verify-$(date -u +%Y-%m-%d-%H%M)"
+          MAX_PAGES=3000 node scripts/verify-owners.mjs --all --concurrency=8 --sites="data/inbox/${{ steps.find.outputs.sid }}/sites.json" --only="$(node -e 'console.log(require("./data/inbox/${{ steps.find.outputs.sid }}/sites.json").map((s)=>s.slug).join("|"))')" --out-dir="data/inbox/$vid" | tee verify.md
+          rc=${PIPESTATUS[0]}
+          cat verify.md >> "$GITHUB_STEP_SUMMARY"
+          [ "$rc" -eq 0 ] && echo "vid=$vid" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: 取り込みマイグレーションを作る
+        id: imp
+        if: steps.find.outputs.sid != ''
+        run: |
+          set +e
+          ids="${{ steps.find.outputs.sid }}"
+          [ -n "${{ steps.verify.outputs.vid }}" ] && ids="$ids,${{ steps.verify.outputs.vid }}"
+          node scripts/auto-import.mjs --dirs="$ids" --max-promotions=400 --digest=digest.md | tee summary.md
+          rc=${PIPESTATUS[0]}
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" -eq 3 ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ "$rc" -eq 0 ] || exit "$rc"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: 空の DB から全マイグレーションを流して確かめる
+        if: steps.imp.outputs.changed == 'true'
+        run: |
+          rm -rf .wrangler/state
+          npx wrangler d1 migrations apply DB --local
+      - name: PR を作る(マージは人)
+        if: steps.imp.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="sites/find-$(date -u +%Y%m%d-%H%M)"
+          git checkout -b "$branch"
+          git add -A data migrations
+          git commit -m "Find owner sites: ${{ inputs.offset }}+${{ inputs.limit }} $(date -u +%Y-%m-%d)"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Find owner sites ($(date -u +%Y-%m-%d), from ${{ inputs.offset }})" --body-file digest.md

@@ -66,10 +66,12 @@ const HEAD = {};
 const newCities = new Map();
 const gone = [];
 const promote = [];
+const sites = []; // websites found by scripts/find-sites.mjs
 for (const id of dirs) {
   const base = `data/inbox/${id}`;
   if (!existsSync(base)) { console.error(`missing ${base}`); process.exit(1); }
   if (existsSync(`${base}/gone.json`)) gone.push(...JSON.parse(readFileSync(`${base}/gone.json`, "utf8")));
+  if (existsSync(`${base}/sites.json`)) sites.push(...JSON.parse(readFileSync(`${base}/sites.json`, "utf8")));
   if (existsSync(`${base}/promote.json`)) promote.push(...JSON.parse(readFileSync(`${base}/promote.json`, "utf8")));
   for (const d of readdirSync(base, { withFileTypes: true }).filter((x) => x.isDirectory())) {
     const isLead = /^(bb|m4f)-/.test(d.name); // BamBuddies and Mahjong 4 Friends leads: only for places already on the site
@@ -178,6 +180,14 @@ for (const p of promote.slice(0, MAX_PROMOTIONS)) {
 }
 if (promote.length > MAX_PROMOTIONS) skip("promotion: over the per-run limit (the rest wait for the next run)", `${promote.length - MAX_PROMOTIONS} owners`);
 
+// ---------- websites found by search (scripts/find-sites.mjs): only where the row has none yet ----------
+const siteSql = [];
+for (const s of sites) {
+  const table = s.type === "club" ? "Club" : "Instructor";
+  if (!/^https?:\/\/[^\s']+$/.test(s.website)) { skip("website: not a plain URL", s.name); continue; }
+  siteSql.push(`UPDATE "${table}" SET "website" = ${sqlStr(s.website)}, "updatedAt" = CURRENT_TIMESTAMP WHERE "slug" = ${sqlStr(s.slug)} AND "status" = 'NEEDS_REVIEW' AND ("website" IS NULL OR "website" = ''); -- ${s.name.replace(/[\r\n]+/g, " ")} (${s.city}, ${s.state})`);
+}
+
 // ---------- assemble the migration ----------
 const parts = [];
 if (newCities.size) {
@@ -194,6 +204,7 @@ if (newCities.size) {
   parts.push(`INSERT OR IGNORE INTO "City" ("id", "name", "state", "slug", "published", "createdAt", "updatedAt") VALUES\n${rowsSql.join(",\n")};`);
 }
 if (importSql) parts.push(importSql.trim());
+if (siteSql.length) parts.push(`-- Own websites found by search (scripts/find-sites.mjs); scripts/verify-owners.mjs reads them next\n` + siteSql.join("\n"));
 if (promoteSql.length) parts.push(`-- Owners whose own page says American / NMJL (scripts/verify-owners.mjs), with their ready sessions\n` + promoteSql.join("\n"));
 if (retire.length) parts.push(`-- Sessions the club's own listing no longer shows\n` + retire.map((g) => `UPDATE "Event" SET "status" = 'INACTIVE', "updatedAt" = CURRENT_TIMESTAMP WHERE "slug" = ${sqlStr(g.slug)} AND "status" = 'ACTIVE'; -- ${g.name.replace(/[\r\n]+/g, " ")}, ${g.date} (${g.owner})`).join("\n"));
 
@@ -264,6 +275,7 @@ const lines = [
   `- Clubs: ${ROWS.clubs.length} (NEEDS_REVIEW), instructors: ${ROWS.instructors.length} (NEEDS_REVIEW), events: ${ROWS.events.length} (${evStatus})`,
   `- New cities (unpublished): ${[...newCities.values()].map((c) => `${c.name}, ${c.state}`).join("; ") || "none"}`,
   `- Retired sessions: ${retire.length}${retire.length ? " — " + retire.map((g) => `${g.name} ${g.date} (${g.owner})`).join("; ") : ""}`,
+  `- Own websites found by search: ${siteSql.length}`,
   `- Promoted to ACTIVE (own page says American / NMJL): ${promoted.length}${promoted.length ? " — " + promoted.map((p) => `${p.name} (${p.city}, ${p.state}${p.sessions ? `, +${p.sessions} sessions` : ""})`).join("; ") : ""}`,
   `- Ready to publish (unpublished, ${MIN_ROWS}+ active rows; a person writes the intro and publishes): ${counts.filter((c) => !c.published && c.n >= MIN_ROWS && !autoList.has(c.slug)).map((c) => `${c.name}, ${c.state} (${c.n})`).join("; ") || "none"}`,
   `- Unpublished (under ${MIN_ROWS} active rows): ${flips.off.map((c) => `${c.name}, ${c.state} (${c.n})`).join("; ") || "none"}`,
