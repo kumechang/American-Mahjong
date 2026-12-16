@@ -13,6 +13,9 @@ on:
       offset:
         description: 何件目から(続きを回すとき)
         default: "0"
+      diagnose:
+        description: true なら理由の一覧だけをサマリーに出し、PR は作らない
+        default: "false"
 
 permissions:
   contents: write
@@ -39,10 +42,11 @@ jobs:
         run: |
           set +e
           sid="sites-$(date -u +%Y-%m-%d-%H%M)"
-          node scripts/find-sites.mjs --limit="${{ inputs.limit }}" --offset="${{ inputs.offset }}" --out-dir="data/inbox/$sid" | tee find.md
+          [ "${{ inputs.diagnose }}" = "true" ] && extra="--diagnose" || extra=""
+          node scripts/find-sites.mjs --limit="${{ inputs.limit }}" --offset="${{ inputs.offset }}" --out-dir="data/inbox/$sid" $extra | tee find.md
           rc=${PIPESTATUS[0]}
           cat find.md >> "$GITHUB_STEP_SUMMARY"
-          [ "$rc" -eq 0 ] && echo "sid=$sid" >> "$GITHUB_OUTPUT"
+          [ "$rc" -eq 0 ] && [ "${{ inputs.diagnose }}" != "true" ] && echo "sid=$sid" >> "$GITHUB_OUTPUT"
           exit 0
       - name: 見つけたサイトをその場で確認する
         id: verify
