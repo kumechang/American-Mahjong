@@ -1,0 +1,11 @@
+# Cities with a big backlog of NEEDS_REVIEW leads (counts 2026-12-15: Atlanta 104, Chicago 79, Dallas 75, Boston 66, New York 60, Baltimore 41, Austin 37).
+# scripts/build-nightly-prompt.mjs `find` mode takes them first (after published cities about to fall under five rows), asks for more owners
+# per visit in them (FIND_PER_CITY_BIG), and lets them rest only 2 days after a visit that produced rows (7 days after one that did not).
+# One city slug per line. Remove a city once its leads are mostly worked through.
+atlanta
+dallas
+chicago
+boston
+new-york
+baltimore
+austin
