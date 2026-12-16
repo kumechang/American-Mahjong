@@ -57,6 +57,12 @@ const stats = (c) => {
 // go to the back of the line, so one stubborn city doesn't take the slot every night.
 // The server sometimes nests the folder (data/inbox/<run>/data/inbox/<run>/<city>/...): read through that too, or those towns never rest.
 const runBase = (run) => (existsSync(`data/inbox/${run}/data/inbox/${run}`) ? `data/inbox/${run}/data/inbox/${run}` : `data/inbox/${run}`);
+// Big-backlog cities (data/find-priority-cities.txt): the find queue takes them first, with more owners per visit and a shorter rest.
+const findPriority = new Set(
+  existsSync("data/find-priority-cities.txt")
+    ? readFileSync("data/find-priority-cities.txt", "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"))
+    : [],
+);
 const RECENT_DAYS = 3;
 const recent = new Set();
 if (existsSync("data/inbox")) {
@@ -74,6 +80,7 @@ const COOLDOWN_DAYS = 14;
 const RESULT_REST_DAYS = 5;
 const LONG_REST_DAYS = 30; // two visits in a row that produced nothing: the town has nothing the server can read; rest longer
 const cooldown = new Set();
+const visitCount = new Map(); // slug -> number of earlier visits (find mode moves on to other owners of a big city instead of asking for the same ones again)
 if (existsSync("data/inbox")) {
   const visits = new Map(); // slug -> [{ age, gotRows }]
   for (const run of readdirSync("data/inbox").filter((d) => /^\d{4}-\d{2}-\d{2}-\d{4}$/.test(d)).sort()) {
@@ -88,8 +95,10 @@ if (existsSync("data/inbox")) {
   for (const [slug, list] of visits) {
     list.sort((x, y) => x.age - y.age); // most recent first
     const last = list[0];
-    if (last.age < (last.gotRows ? RESULT_REST_DAYS : COOLDOWN_DAYS)) cooldown.add(slug);
-    else if (list.length >= 2 && !list[0].gotRows && !list[1].gotRows && last.age < LONG_REST_DAYS) cooldown.add(slug);
+    visitCount.set(slug, list.length);
+    const big = findPriority.has(slug); // a big backlog does not need a long rest: the next visit takes other owners
+    if (last.age < (last.gotRows ? (big ? 2 : RESULT_REST_DAYS) : (big ? 7 : COOLDOWN_DAYS))) cooldown.add(slug);
+    else if (list.length >= 2 && !list[0].gotRows && !list[1].gotRows && last.age < LONG_REST_DAYS && !big) cooldown.add(slug);
   }
 }
 const slugOf = (name) => name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['\u2019\u02bb\u02bc`]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -218,7 +227,10 @@ const outreach = verifyAll.flatMap((x) => x.unreadable.map((o) => `${x.c.name}, 
 // ---------- find queue: NEEDS_REVIEW owners that only a directory knows (no page of their own, 650-odd clubs and most teachers) ----------
 // The server cannot "verify" what has no address, so it is asked to find the owner's own page by searching name + town. Cities closest to
 // publishing come first: published ones about to fall under five rows, then cities with 2-4 active rows, then the rest by number of leads.
-const FIND_OWNERS = 8, FIND_PER_CITY = 4;
+// The two find runs of a day share the queue: the 00 UTC run serves published cities about to fall under five rows first, the 12 UTC run the big-backlog
+// cities first (--big-first=1|0 overrides). Otherwise at-risk cities, which are nearly always there, would take every slot.
+const bigFirst = (arg("big-first") ?? (new Date().getUTCHours() >= 12 ? "1" : "0")) === "1";
+const FIND_OWNERS = 12, FIND_PER_CITY = 4, FIND_PER_CITY_BIG = 12; // 8 owners / 4 per city before 2026-12-16 (about 16 owners a day against ~1,380 leads)
 const findByCity = cities
   .map((c) => {
     const act = stats(c).n;
@@ -226,7 +238,7 @@ const findByCity = cities
     return { c, act, leads, atRisk: Boolean(c.published) && atRiskAll.some((r) => r.c.id === c.id) };
   })
   .filter((x) => x.leads.length > 0 && !cooldown.has(x.c.slug))
-  .sort((a, b) => Number(b.atRisk) - Number(a.atRisk) || Number(seoPriority.has(b.c.slug)) - Number(seoPriority.has(a.c.slug)) || Number(b.act >= 2 && b.act < MIN_ROWS) - Number(a.act >= 2 && a.act < MIN_ROWS) || b.act - a.act || b.leads.length - a.leads.length);
+  .sort((a, b) => (bigFirst ? 0 : Number(b.atRisk) - Number(a.atRisk)) || Number(findPriority.has(b.c.slug)) - Number(findPriority.has(a.c.slug)) || b.leads.length * findPriority.has(b.c.slug) - a.leads.length * findPriority.has(a.c.slug) || Number(b.atRisk) - Number(a.atRisk) || Number(seoPriority.has(b.c.slug)) - Number(seoPriority.has(a.c.slug)) || Number(b.act >= 2 && b.act < MIN_ROWS) - Number(a.act >= 2 && a.act < MIN_ROWS) || b.act - a.act || b.leads.length - a.leads.length);
 const findQueue = [...findByCity.filter((x) => !recent.has(x.c.slug)), ...findByCity.filter((x) => recent.has(x.c.slug))];
 
 // ---------- discovery leads: places the directory crawler found whose club says it plays American mahjong ----------
@@ -329,7 +341,11 @@ if (mode === "verify") {
 } else if (mode === "find") {
   const picked = [];
   for (const x of findQueue) {
-    for (const o of x.leads.slice(0, FIND_PER_CITY)) if (picked.length < FIND_OWNERS) picked.push({ x, o });
+    const big = findPriority.has(x.c.slug);
+    const per = big && bigFirst ? FIND_PER_CITY_BIG : FIND_PER_CITY; // the at-risk run keeps four per city so that it still reaches several cities
+    // a big city is worked in rounds: each earlier visit moves the window on, so the same first owners are not asked for every time
+    const from = big && x.leads.length > per ? ((visitCount.get(x.c.slug) ?? 0) * per) % x.leads.length : 0;
+    for (const o of [...x.leads.slice(from), ...x.leads.slice(0, from)].slice(0, per)) if (picked.length < FIND_OWNERS) picked.push({ x, o });
     if (picked.length >= FIND_OWNERS) break;
   }
   const places = [...new Map(picked.map((p) => [p.x.c.id, p.x])).values()];
