@@ -7,8 +7,9 @@
 // For each owner without a readable own site it searches  "<name>" <city> <state> mahjong  and takes the first result that
 //   - is not a directory, social, map, review or booking site (DIRECTORY / AGGREGATORS below),
 //   - can be read, and whose page says "mahjong" / "mah jongg" AND carries the owner's distinctive name words or its city.
-// Search: Brave Search API when BRAVE_API_KEY is set, otherwise DuckDuckGo's HTML page (fine for a few hundred queries, may
-// answer a challenge page from a datacenter IP: the run then stops early and says so). One query every --delay ms.
+// Search: Brave Search API when BRAVE_API_KEY is set, otherwise Bing then DuckDuckGo HTML pages (--provider=brave|bing|ddg, comma
+// separated, tried in order). A page that answers a challenge is dropped for the rest of the run; when all are dropped the run
+// stops early and says so. One query every --delay ms.
 //
 // Writes <out-dir>/sites.json: [{type, slug, name, city, state, website, query}]. scripts/verify-owners.mjs --sites=<file> reads
 // it, and scripts/auto-import.mjs turns each into  UPDATE ... SET website = ...  (only where website is still empty).
@@ -39,23 +40,52 @@ const rows = [
   .sort((a, b) => a.slug.localeCompare(b.slug)).slice(offset, offset + limit);
 
 // ---------- search ----------
-let blocked = false;
-async function search(query) {
-  await sleep(delay);
-  if (BRAVE) {
-    const res = await fetch(`https://api.search.brave.com/res/v1/web/search?count=8&q=${encodeURIComponent(query)}`, { headers: { "X-Subscription-Token": BRAVE, accept: "application/json" } });
-    if (res.status === 429) { await sleep(5000); throw new Error("rate limited"); }
-    if (!res.ok) throw new Error(`Brave HTTP ${res.status}`);
-    return ((await res.json()).web?.results ?? []).map((r) => r.url);
-  }
+const dead = new Set(); // search engines that answered a challenge page: not asked again in this run
+const providers = (arg("provider") ?? (BRAVE ? "brave" : "bing,ddg")).split(",");
+async function viaBrave(query) {
+  const res = await fetch(`https://api.search.brave.com/res/v1/web/search?count=8&q=${encodeURIComponent(query)}`, { headers: { "X-Subscription-Token": BRAVE, accept: "application/json" } });
+  if (res.status === 429) { await sleep(5000); throw new Error("rate limited"); }
+  if (!res.ok) throw new Error(`Brave HTTP ${res.status}`);
+  return ((await res.json()).web?.results ?? []).map((r) => r.url);
+}
+async function viaBing(query) {
+  const res = await fetch(`https://www.bing.com/search?q=${encodeURIComponent(query)}&setlang=en-US&cc=US`, { headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", accept: "text/html", "accept-language": "en-US,en;q=0.9" } });
+  const html = await res.text();
+  const hits = [...html.matchAll(/<li class="b_algo"[\s\S]*?<h2[^>]*><a[^>]*href="([^"]+)"/g)].map((m) => {
+    const h = m[1].replace(/&amp;/g, "&");
+    const u = h.match(/[?&]u=a1([^&]+)/); // Bing's click-tracking link: the target is base64 after "a1"
+    if (!u) return h;
+    try { return Buffer.from(decodeURIComponent(u[1]).replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"); } catch { return h; }
+  });
+  if (!res.ok || (!hits.length && /captcha|unusual traffic|verify you are a human/i.test(html))) throw Object.assign(new Error(`Bing blocked (HTTP ${res.status})`), { blocked: true });
+  return hits;
+}
+async function viaDdg(query) {
   const res = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, { headers: { "user-agent": UA, accept: "text/html" } });
   const html = await res.text();
-  if (!res.ok || /anomaly|unusual traffic|challenge/i.test(html) && !/result__a/.test(html)) { blocked = true; throw new Error(`search blocked (HTTP ${res.status})`); }
+  if (!res.ok || res.status === 202 || (/anomaly|unusual traffic|challenge/i.test(html) && !/result__a/.test(html))) throw Object.assign(new Error(`DuckDuckGo blocked (HTTP ${res.status})`), { blocked: true });
   return [...html.matchAll(/class="result__a"[^>]*href="([^"]+)"/g)].map((m) => {
     const h = m[1].replace(/&amp;/g, "&");
     const u = h.match(/uddg=([^&]+)/);
     return u ? decodeURIComponent(u[1]) : h.startsWith("//") ? `https:${h}` : h;
   });
+}
+const ENGINES = { brave: viaBrave, bing: viaBing, ddg: viaDdg };
+const blockedAll = () => providers.every((p) => dead.has(p));
+async function search(query) {
+  await sleep(delay);
+  let lastErr = new Error("no search engine");
+  for (const p of providers) {
+    if (dead.has(p)) continue;
+    try {
+      const urls = await ENGINES[p](query);
+      if (urls.length || p === providers[providers.length - 1]) return urls;
+    } catch (e) {
+      lastErr = e;
+      if (e.blocked) { dead.add(p); console.error(e.message); }
+    }
+  }
+  throw lastErr;
 }
 
 // the owner's name without generic words: "Mahj & Main Co" -> ["main"], "Olive Tree KC" -> ["olive","tree"]
@@ -75,7 +105,7 @@ async function accept(o, url) {
 const found = [];
 let tried = 0;
 for (const o of rows) {
-  if (blocked) break;
+  if (blockedAll()) break;
   tried++;
   const query = `"${o.name.replace(/\(.*?\)/g, "").trim()}" ${o.city} ${o.state} mahjong`;
   let urls;
@@ -89,7 +119,7 @@ for (const o of rows) {
   if (tried % 25 === 0) console.error(`searched ${tried}/${rows.length}, sites found ${found.length}`);
 }
 
-console.log(`# Own-site search ${today}\n\n- Owners without a readable own site in this slice: ${rows.length}; searched: ${tried}${blocked ? " (stopped: the search engine blocked this IP; set BRAVE_API_KEY)" : ""}\n- Sites found: ${found.length}${found.length ? "\n" + found.map((f) => `  - ${f.name} (${f.city}, ${f.state}) [${f.type}]: ${f.website}`).join("\n") : ""}`);
+console.log(`# Own-site search ${today}\n\n- Owners without a readable own site in this slice: ${rows.length}; searched: ${tried}${blockedAll() ? " (stopped: every search engine blocked this IP; set BRAVE_API_KEY)" : ""}\n- Sites found: ${found.length}${found.length ? "\n" + found.map((f) => `  - ${f.name} (${f.city}, ${f.state}) [${f.type}]: ${f.website}`).join("\n") : ""}`);
 if (found.length === 0) process.exit(3);
 if (!dry) {
   mkdirSync(outDir, { recursive: true });
