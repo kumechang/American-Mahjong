@@ -4,7 +4,7 @@
 //
 //   node scripts/find-sites.mjs [--limit=300] [--offset=0] [--out-dir=data/inbox/sites-<stamp>] [--delay=2500] [--dry-run]
 //
-// For each owner without a readable own site it searches  "<name>" <city> <state> mahjong  and takes the first result that
+// For each owner without a readable own site it searches  <name> <city> <state> American mahjong  and takes the first result that
 //   - is not a directory, social, map, review or booking site (DIRECTORY / AGGREGATORS below),
 //   - can be read, and whose page says "mahjong" / "mah jongg" AND carries the owner's distinctive name words or its city.
 // Search: Brave Search API when BRAVE_API_KEY is set, otherwise Bing then DuckDuckGo HTML pages (--provider=brave|bing|ddg, comma
@@ -118,7 +118,7 @@ let tried = 0;
 for (const o of rows) {
   if (blockedAll()) break;
   tried++;
-  const query = `"${o.name.replace(/\(.*?\)/g, "").trim()}" ${o.city} ${o.state} mahjong`;
+  const query = `${o.name.replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim()} ${o.city} ${o.state} American mahjong`; // no quotes: a long exact phrase made Bing return unrelated pages
   let urls;
   try { urls = await search(query); } catch (e) { console.error(`${o.slug}: ${e.message}`); why.push([o.slug, "search-error", e.message]); continue; }
   if (!urls.length) { why.push([o.slug, "no-results", query]); continue; }
