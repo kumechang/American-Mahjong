@@ -1,0 +1,3 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Mahj Mojo 102 (EVENING),Carlisle,PA,2027-02-16,18:30,,Carlisle PA (addr provided 24 hrs in advance),Mahj Mojo,,LESSON,FALSE,60,https://mahj-mojo.bamgoodtime.com/events/48d013ce-8a0d-4ec1-997b-62af76867357,https://mahj-mojo.bamgoodtime.com/events/48d013ce-8a0d-4ec1-997b-62af76867357,2026-12-18,ACTIVE
+Guided Play PM,Carlisle,PA,2027-02-16,19:00,,Carlisle PA or surrounding area,Mahj Mojo,,LESSON,FALSE,35,https://mahj-mojo.bamgoodtime.com/events/6125c055-7bee-47ae-8624-93c0427733d4,https://mahj-mojo.bamgoodtime.com/events/6125c055-7bee-47ae-8624-93c0427733d4,2026-12-18,NEEDS_REVIEW
