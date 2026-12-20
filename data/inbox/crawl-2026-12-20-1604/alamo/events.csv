@@ -1,0 +1,3 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Jan 8th Open and Guided Play,Alamo,CA,2027-01-08,11:30,,Gibson’s Irish Pub Walnut Creek,T&D Mahj,,OPEN_PLAY,FALSE,25,https://tanyadijana.bamgoodtime.com/events/dbb9c993-8767-4128-9844-059d5374591a,https://tanyadijana.bamgoodtime.com/events/dbb9c993-8767-4128-9844-059d5374591a,2026-12-20,NEEDS_REVIEW
+Ganentine’s Mahjong Night,Alamo,CA,2027-02-11,18:30,,La Fontaine Restaurant in Walnut Creek,T&D Mahj,,OPEN_PLAY,FALSE,30,https://tanyadijana.bamgoodtime.com/events/1f3a7b1b-f024-49f8-a09e-1fa4994c5edc,https://tanyadijana.bamgoodtime.com/events/1f3a7b1b-f024-49f8-a09e-1fa4994c5edc,2026-12-20,NEEDS_REVIEW
