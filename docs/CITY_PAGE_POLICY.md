@@ -242,3 +242,19 @@ For people who ask a chat assistant "where can I play American mahjong near me",
 - City, state, group and teacher pages carry WebPage structured data with `dateModified` (the newest lastVerifiedAt or updatedAt among the rows shown).
 - `/llms.txt` (route `src/app/llms.txt/route.ts`) describes the site for language-model crawlers: what is listed, how to answer "near X", where the guides and state pages are, and a request to quote the "last checked" date. It reads no database. robots.txt allows every user agent, and a check with the GPTBot, ClaudeBot, PerplexityBot and OAI-SearchBot user agents returned 200 on 2026-12-04.
 - Not code: assistants cite pages that other sites mention. Links from library, JCC and club pages and from local forums matter more than anything above.
+
+## 16. How new pages get crawled (2026-12-22)
+
+Search Console showed 321 URLs as "Discovered - currently not indexed" and impressions near zero from 2026-12-14. The export of those 321 (2026-12-22) says every one has never been fetched by Googlebot (last crawl 1970-01-01): they are not pages Google read and found thin, they are pages it has not got to. The count jumped from 7 to 324 on 2026-12-08 and has stayed there. What the 321 have in common is their place in the link tree, not their text:
+
+- Cities: 15 of 129 (12%), all published in the last two weeks; no city page that earns impressions is among them.
+- A group or teacher under a city page that is itself not yet crawled: 26 of 27. Without any city page (only a state page above it): 69 of 97 (71%). Under a city page that was already crawled: about 45%.
+- State pages: 25 of 32 (added 2026-12-01, so three weeks old), and 4 of the guides added 2026-12-10.
+- Text length, recent events, aggregator websites (Eventbrite, Meetup) and position in the sitemap do not separate them: 54% of groups with 250+ characters are unindexed, 51% of those under 150.
+
+So the lever is a link from a page Google already visits often. Done here:
+
+- The home page lists every state page ("Browse American Mahjong by state"): home -> state -> city -> group is three clicks instead of a state page that only the city pages and /cities point to.
+- **Nearby Cities** (`src/lib/nearby.ts`): the next cities after this one in the state's alphabetical list, wrapping around, instead of the first six of the state on every page; a city with fewer than three neighbours in its state is filled from bordering states, and a city picked that way links back. Before, 32 city pages had no link from any other city page (San Francisco, Seattle, Tampa ...); now each has at least one.
+- **Sitemap: unchanged, lists every page.** A narrowing rule was measured and not applied (group and teacher pages with events, 250+ characters, or 150+ characters without a city page; cities with five rows or two groups: it would drop 91 of 402 groups, 92 of 132 teachers, 6 of 129 cities). The unindexed pages did not differ by it (176 of 311 kept pages and 40 of 91 dropped pages are unindexed), so it would not have reached the cause. It stays in the audit script as a candidate if Google later crawls the pages and judges them thin.
+- `node scripts/sitemap-audit.mjs [--gsc=export.csv]` reproduces the numbers, writes the candidate list, and cross-tabs a Search Console export by feature. Run it after each new export, and before changing a threshold.
