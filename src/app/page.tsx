@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { cities } from "@/db/schema";
 import { CitySearch } from "@/components/CitySearch";
 import { getUpcomingHighlights } from "@/lib/upcoming";
+import { getStatePages } from "@/lib/state-pages";
 import { eventDateParts, formatClockTime } from "@/lib/format";
 import { LearnIcon, FindIcon, PlayIcon } from "@/components/StepIcons";
 
@@ -43,13 +44,14 @@ const TYPE_LABEL: Record<string, string> = {
 
 export default async function Home() {
   const db = await getDb();
-  const [published, upcoming] = await Promise.all([
+  const [published, upcoming, statePages] = await Promise.all([
     db
       .select({ slug: cities.slug, name: cities.name, state: cities.state })
       .from(cities)
       .where(eq(cities.published, true))
       .orderBy(asc(cities.name)),
     getUpcomingHighlights(db, 6),
+    getStatePages(db),
   ]);
 
   return (
@@ -157,6 +159,27 @@ export default async function Home() {
           </aside>
         )}
       </section>
+
+      {statePages.length > 0 && (
+        <section className="mt-20 border-t border-line pt-10" aria-labelledby="by-state">
+          <h2 id="by-state" className="text-2xl font-semibold">
+            Browse American Mahjong by state
+          </h2>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-base">
+            {statePages.map((state) => (
+              <li key={state.code}>
+                <Link
+                  href={`/states/${state.slug}`}
+                  className="inline-flex min-h-10 items-center text-jade-strong underline hover:no-underline"
+                  title={`American Mahjong in ${state.name}`}
+                >
+                  {state.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="mt-20 border-t border-line pt-10">
         <h2 className="text-2xl font-semibold">How it works</h2>
