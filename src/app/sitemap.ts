@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { eq, max, count } from "drizzle-orm";
+import { and, eq, gte, max, count } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { cities, clubs, instructors, events } from "@/db/schema";
 import { SITE_URL } from "@/lib/site";
@@ -7,7 +7,8 @@ import { getAreaMap } from "@/lib/areas";
 import { LEARN_TOPIC_META } from "@/content/learn";
 import { memo } from "@/lib/memo";
 import { STATE_PAGE_CODES, stateSlug, MIN_STATE_GROUPS } from "@/lib/states";
-import { groupHasPage, teacherHasPage, groupPath, teacherPath } from "@/lib/groups";
+import { groupHasPage, teacherHasPage, groupInSitemap, cityInSitemap, SITEMAP_EVENT_LOOKBACK_DAYS, groupPath, teacherPath } from "@/lib/groups";
+import { getCityCounts, todayEventDate } from "@/lib/city-counts";
 
 // The D1 binding is only available at request time (in the Workers
 // runtime), not during `next build`, so the city list below can't be
@@ -65,7 +66,9 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
-  const cityEntries: MetadataRoute.Sitemap = publishedCities.map((city) => ({
+  // a city under the bar that keeps it published (src/lib/groups.ts) is left out until it is back over it
+  const cityCounts = await getCityCounts(db, publishedCities.map((c) => c.id));
+  const cityEntries: MetadataRoute.Sitemap = publishedCities.filter((c) => cityInSitemap(cityCounts.get(c.id)!)).map((city) => ({
     url: `${SITE_URL}/cities/${city.slug}`,
     lastModified: new Date(`${[city.updatedAt, newest.get(city.id) ?? ""].sort().at(-1)!.replace(" ", "T")}Z`),
     changeFrequency: "daily",
@@ -74,7 +77,7 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
 
   // A state page stands when its state has an introduction and enough verified groups and teachers (the same test the page itself makes).
   const [allCities, clubTotals, instructorTotals] = await Promise.all([
-    db.select({ id: cities.id, state: cities.state }).from(cities),
+    db.select({ id: cities.id, state: cities.state, published: cities.published, areaId: cities.areaId }).from(cities),
     ...[clubs, instructors].map((t) => db.select({ cityId: t.cityId, n: count() }).from(t).where(eq(t.status, "ACTIVE")).groupBy(t.cityId)),
   ]);
   const stateOf = new Map(allCities.map((c) => [c.id, c.state]));
@@ -97,14 +100,30 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // single group and teacher pages, for searches by name (only rows with enough to say, see src/lib/groups.ts)
+  // Only groups whose page has something of its own are listed (rule and reasons in src/lib/groups.ts); the other pages stay live and linked.
+  const cutoff = todayEventDate(new Date(Date.now() - SITEMAP_EVENT_LOOKBACK_DAYS * 86_400_000));
+  const eventOwners = await db
+    .select({ clubId: events.clubId, instructorId: events.instructorId })
+    .from(events)
+    .where(and(eq(events.status, "ACTIVE"), gte(events.eventDate, cutoff)))
+    .groupBy(events.clubId, events.instructorId);
+  const clubsWithEvents = new Set(eventOwners.map((e) => e.clubId).filter(Boolean));
+  const teachersWithEvents = new Set(eventOwners.map((e) => e.instructorId).filter(Boolean));
+  const cityById = new Map(allCities.map((c) => [c.id, c]));
+  // the page a town's rows belong to: its own, or the city it was folded into; true when that page is published
+  const hasCityPage = (cityId: string) => {
+    const town = cityById.get(cityId);
+    const hub = town?.areaId ? cityById.get(town.areaId) ?? town : town;
+    return Boolean(hub?.published);
+  };
   const [clubRows, teacherRows] = await Promise.all([
-    db.select({ slug: clubs.slug, status: clubs.status, description: clubs.description, website: clubs.website, address: clubs.address, updatedAt: clubs.updatedAt }).from(clubs).where(eq(clubs.status, "ACTIVE")),
-    db.select({ slug: instructors.slug, status: instructors.status, notes: instructors.notes, website: instructors.website, updatedAt: instructors.updatedAt }).from(instructors).where(eq(instructors.status, "ACTIVE")),
+    db.select({ id: clubs.id, cityId: clubs.cityId, slug: clubs.slug, status: clubs.status, description: clubs.description, website: clubs.website, address: clubs.address, updatedAt: clubs.updatedAt }).from(clubs).where(eq(clubs.status, "ACTIVE")),
+    db.select({ id: instructors.id, cityId: instructors.cityId, slug: instructors.slug, status: instructors.status, notes: instructors.notes, website: instructors.website, updatedAt: instructors.updatedAt }).from(instructors).where(eq(instructors.status, "ACTIVE")),
   ]);
   const stamp = (at: string) => new Date(`${at.replace(" ", "T")}Z`);
   const groupEntries: MetadataRoute.Sitemap = [
-    ...clubRows.filter(groupHasPage).map((r) => ({ url: `${SITE_URL}${groupPath(r.slug)}`, lastModified: stamp(r.updatedAt), changeFrequency: "weekly" as const, priority: 0.5 })),
-    ...teacherRows.filter(teacherHasPage).map((r) => ({ url: `${SITE_URL}${teacherPath(r.slug)}`, lastModified: stamp(r.updatedAt), changeFrequency: "weekly" as const, priority: 0.5 })),
+    ...clubRows.filter((r) => groupHasPage(r) && groupInSitemap(r.description, { hasRecentEvents: clubsWithEvents.has(r.id), hasCityPage: hasCityPage(r.cityId) })).map((r) => ({ url: `${SITE_URL}${groupPath(r.slug)}`, lastModified: stamp(r.updatedAt), changeFrequency: "weekly" as const, priority: 0.5 })),
+    ...teacherRows.filter((r) => teacherHasPage(r) && groupInSitemap(r.notes, { hasRecentEvents: teachersWithEvents.has(r.id), hasCityPage: hasCityPage(r.cityId) })).map((r) => ({ url: `${SITE_URL}${teacherPath(r.slug)}`, lastModified: stamp(r.updatedAt), changeFrequency: "weekly" as const, priority: 0.5 })),
   ];
 
   return [...staticEntries, ...learnEntries, ...stateEntries, ...cityEntries, ...groupEntries];

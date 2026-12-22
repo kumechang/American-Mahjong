@@ -1,7 +1,7 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { eq, and, ne, asc, gte, inArray } from "drizzle-orm";
+import { eq, and, asc, gte, inArray } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { cities, clubs, instructors, events } from "@/db/schema";
 import { SITE_URL } from "@/lib/site";
@@ -19,6 +19,8 @@ import { FaqSection } from "@/components/FaqSection";
 import { GuideLinks } from "@/components/GuideLinks";
 import { latestDate, monthYear, webPageJsonLd } from "@/lib/page-meta";
 import { pluralize } from "@/lib/format";
+import { memo } from "@/lib/memo";
+import { pickNearbyCities } from "@/lib/nearby";
 
 // The D1 binding is only available at request time (in the Workers
 // runtime), not during `next build`, so this route can't be statically
@@ -96,19 +98,12 @@ async function getCity(slug: string) {
 }
 
 async function getNearbyCities(city: { id: string; slug: string; state: string }) {
-  const db = await getDb();
-  return db
-    .select({ slug: cities.slug, name: cities.name, state: cities.state })
-    .from(cities)
-    .where(
-      and(
-        eq(cities.published, true),
-        eq(cities.state, city.state),
-        ne(cities.id, city.id),
-      ),
-    )
-    .orderBy(asc(cities.name))
-    .limit(6);
+  // every published city page (folded towns are never published); the choice itself is in src/lib/nearby.ts
+  const published = await memo("nearby-cities", 10 * 60_000, async () => {
+    const db = await getDb();
+    return db.select({ id: cities.id, slug: cities.slug, name: cities.name, state: cities.state }).from(cities).where(eq(cities.published, true));
+  });
+  return pickNearbyCities(city, published);
 }
 
 // Per docs/CITY_PAGE_POLICY.md §1 — never claim a data type the city

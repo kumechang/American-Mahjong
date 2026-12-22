@@ -242,3 +242,14 @@ For people who ask a chat assistant "where can I play American mahjong near me",
 - City, state, group and teacher pages carry WebPage structured data with `dateModified` (the newest lastVerifiedAt or updatedAt among the rows shown).
 - `/llms.txt` (route `src/app/llms.txt/route.ts`) describes the site for language-model crawlers: what is listed, how to answer "near X", where the guides and state pages are, and a request to quote the "last checked" date. It reads no database. robots.txt allows every user agent, and a check with the GPTBot, ClaudeBot, PerplexityBot and OAI-SearchBot user agents returned 200 on 2026-12-04.
 - Not code: assistants cite pages that other sites mention. Links from library, JCC and club pages and from local forums matter more than anything above.
+
+## 16. What the sitemap lists (2026-12-22)
+
+Search Console showed 321 URLs as "Discovered - currently not indexed" and impressions near zero from 2026-12-14. 534 of the 729 sitemap URLs were group and teacher pages added on 2026-12-01, most of them one sentence of text that the city card already shows. The sitemap is a request to crawl; it should list the pages that can stand on their own and leave the rest to be found through links. Dropped pages stay live (200, same canonical, still linked from the city card and the state page); only the sitemap entry goes. Rules live in `src/lib/groups.ts`:
+
+- **Group and teacher pages** are listed when the page has events dated in the last 30 days or later, or a description of at least 250 characters, or (no city page for its area) at least 150 characters. The audit on 2026-12-22 dropped 91 of 402 groups and 92 of 132 teachers.
+- **City pages** are listed while the area has five rows (groups, teachers, upcoming events) or at least two groups and teachers, the lowest bar at which auto-import keeps a page published. Six cities were under it on 2026-12-22.
+- Everything else (learn guides, state pages, static pages) is unchanged.
+- **Nearby Cities** (`src/lib/nearby.ts`): the next cities after this one in the state's alphabetical list, wrapping around, instead of the first six of the state on every page; a city with fewer than three neighbours in its state is filled from bordering states, and a city picked that way links back. Before, 32 city pages had no link from any other city page (San Francisco, Seattle, Tampa ...); now each has at least one.
+- `node scripts/sitemap-audit.mjs [--gsc=export.csv]` reproduces the numbers and writes the dropped list; with a Search Console export of unindexed URLs it shows which features separate them from the indexed pages. Run it before changing a threshold, and after each new Search Console export.
+- Not done, a later choice: `noindex` on the dropped group and teacher pages. That tells Google to forget them; the sitemap change only stops asking for them.
