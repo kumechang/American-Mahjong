@@ -1,7 +1,6 @@
 birmingham
 bonita-springs
 champaign
-cherry-hill
 cumming
 georgetown
 greensboro
@@ -12,6 +11,7 @@ jacksonville
 johns-creek
 kansas-city
 knoxville
+lees-summit
 little-elm
 memphis
 myrtle-beach
