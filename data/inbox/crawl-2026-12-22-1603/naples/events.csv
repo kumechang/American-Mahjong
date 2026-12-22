@@ -1,0 +1,3 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Mahj 101 Lesson,Naples,FL,2027-01-08,13:00,,Paradise Coast Mahjong,Paradise Coast Mahjong,,LESSON,TRUE,65,https://paradisecoastmahjong.bamgoodtime.com/events/85442f64-0bfc-4094-92b3-36291639cf40,https://paradisecoastmahjong.bamgoodtime.com/events/85442f64-0bfc-4094-92b3-36291639cf40,2026-12-22,ACTIVE
+Mahj 101 Lesson,Naples,FL,2027-01-15,13:00,,Paradise Coast Mahjong,Paradise Coast Mahjong,,LESSON,TRUE,65,https://paradisecoastmahjong.bamgoodtime.com/events/6e62deb6-d084-4042-b328-3ab35ab8ff6d,https://paradisecoastmahjong.bamgoodtime.com/events/6e62deb6-d084-4042-b328-3ab35ab8ff6d,2026-12-22,ACTIVE
