@@ -1,0 +1,6 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+NYMM American Mahjong Night,New York,NY,2027-01-06,18:30,,Birdie's Sporting Club (Williamsburg),Not Your Mother's Mahjong (NYMM),,OTHER,TRUE,,,https://www.nymm-nyc.com/,2026-12-24,ACTIVE
+NYMM American Mahjong Night,New York,NY,2027-01-12,18:30,,Birdie's Sporting Club (Williamsburg),Not Your Mother's Mahjong (NYMM),,OTHER,TRUE,,,https://www.nymm-nyc.com/,2026-12-24,ACTIVE
+NYMM American Mahjong Night,New York,NY,2027-01-20,18:30,,Birdie's Sporting Club (Williamsburg),Not Your Mother's Mahjong (NYMM),,OTHER,TRUE,,,https://www.nymm-nyc.com/,2026-12-24,ACTIVE
+NYMM American Mahjong Night,New York,NY,2027-01-26,18:30,,Birdie's Sporting Club (Williamsburg),Not Your Mother's Mahjong (NYMM),,OTHER,TRUE,,,https://www.nymm-nyc.com/,2026-12-24,ACTIVE
+Mezze & Mahj!,New York,NY,2027-01-13,18:00,20:30,Gazala's Mediterranean Cuisine (447 Amsterdam Ave),,Jill Pila,OPEN_PLAY,TRUE,,https://www.eventbrite.com/e/mezze-mahj-tickets-2007029811193,https://www.eventbrite.com/e/mezze-mahj-tickets-2007029811193,2026-12-24,NEEDS_REVIEW
