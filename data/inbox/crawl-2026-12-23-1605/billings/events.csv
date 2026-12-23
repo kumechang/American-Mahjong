@@ -1,0 +1,2 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Open Play (Sun),Billings,MT,2027-02-21,14:00,,"Montana Mahj Tile House, 22528 Grand Ave",Montana Mahj,,OPEN_PLAY,FALSE,20,https://montana-mahj.bamgoodtime.com/events/7c488cd0-f09b-4290-90d8-cf6ce996fadf,https://montana-mahj.bamgoodtime.com/events/7c488cd0-f09b-4290-90d8-cf6ce996fadf,2026-12-23,NEEDS_REVIEW
