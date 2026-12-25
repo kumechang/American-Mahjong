@@ -1,4 +1,5 @@
 import type { DiagramId } from "@/components/diagrams";
+import type { Faq } from "@/lib/faq";
 import { EXTRA_META, EXTRA_TOPICS } from "@/content/learn-extra";
 import { MORE_META, MORE_TOPICS } from "@/content/learn-more";
 
@@ -14,6 +15,8 @@ export type LearnTopic = {
   description: string;
   intro: string;
   sections: LearnSection[];
+  // Optional questions and answers shown after the sections, with FAQPage structured data from the same strings.
+  faq?: Faq[];
 };
 
 export type LearnTopicMeta = {
