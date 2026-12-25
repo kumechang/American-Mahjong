@@ -14,6 +14,8 @@ import { fillDescription } from "@/lib/seo";
 import { EventList } from "@/components/EventList";
 import { VerifiedNote } from "@/components/VerifiedNote";
 import { GuideLinks } from "@/components/GuideLinks";
+import { FaqSection } from "@/components/FaqSection";
+import { clubFaq, teacherFaq } from "@/lib/faq";
 import { latestDate, webPageJsonLd } from "@/lib/page-meta";
 
 export type GroupKind = "club" | "teacher";
@@ -92,6 +94,7 @@ export async function GroupPageView({ kind, slug }: { kind: GroupKind; slug: str
   const url = `${SITE_URL}${kind === "club" ? groupPath(row.slug) : teacherPath(row.slug)}`;
   const cityHref = hub.published ? `/cities/${hub.slug}` : null;
   const hasStatePage = STATE_PAGE_CODES.includes(town.state);
+  const faq = club ? clubFaq(club, upcoming) : teacherFaq(teacher!, `${town.name}, ${town.state}`, upcoming);
 
   const jsonLd = [
     webPageJsonLd({ name: `${row.name} | American Mahjong in ${town.name}, ${town.state}`, path: kind === "club" ? groupPath(row.slug) : teacherPath(row.slug), description: firstSentence(text, 160), dateModified: latestDate([row, ...upcoming]) }),
@@ -222,6 +225,8 @@ export async function GroupPageView({ kind, slug }: { kind: GroupKind; slug: str
           )}
         </section>
       )}
+
+      <FaqSection items={faq} />
     </div>
   );
 }

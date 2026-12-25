@@ -7,6 +7,8 @@ import { getUpcomingHighlights } from "@/lib/upcoming";
 import { getStatePages } from "@/lib/state-pages";
 import { eventDateParts, formatClockTime } from "@/lib/format";
 import { LearnIcon, FindIcon, PlayIcon } from "@/components/StepIcons";
+import { FaqSection } from "@/components/FaqSection";
+import { HOME_FAQ } from "@/lib/faq";
 
 // City list and events come from D1, which only exists at request time.
 export const dynamic = "force-dynamic";
@@ -206,6 +208,10 @@ export default async function Home() {
           ))}
         </ol>
       </section>
+
+      <div className="mt-20 max-w-3xl border-t border-line pt-10 [&>section]:mt-0">
+        <FaqSection items={HOME_FAQ} />
+      </div>
     </div>
   );
 }

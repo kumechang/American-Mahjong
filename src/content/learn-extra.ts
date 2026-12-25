@@ -239,6 +239,40 @@ export const EXTRA_TOPICS: Record<string, LearnTopic> = {
         ],
       },
     ],
+    faq: [
+      {
+        q: "Do I need to buy a mahjong set before my first American Mahjong class?",
+        a: "No. Almost every beginner class and open play supplies sets for the table, so you can wait until you have played a few times. This suits anyone who has not tried the game yet and does not want to buy first.",
+      },
+      {
+        q: "How many tiles should an American Mahjong set have?",
+        a: "152 tiles: 108 suited tiles (Bams, Craks and Dots, numbered 1 to 9, four of each), 16 Winds, 12 Dragons, 8 Flowers and 8 jokers. This is the count to check for anyone ordering a set online.",
+      },
+      {
+        q: "Can I use a Riichi or Chinese mahjong set to play American Mahjong?",
+        a: "Usually not. A Riichi set has 136 tiles with no jokers or Flowers, and a Chinese set may have a different count and no jokers. This matters for anyone who already owns a set from another style and wants to join an American class.",
+      },
+      {
+        q: "What should I look for when buying an American Mahjong set as a gift for a beginner?",
+        a: "Check that the listing says 152 tiles and includes eight jokers, then look at tile size and whether racks and pushers are included. This suits someone buying for a friend or relative who is new to the game; the player will still need the current NMJL card, which is sold separately.",
+      },
+      {
+        q: "What else do I need besides the tiles to play American Mahjong at home?",
+        a: "A rack for each player, four pushers, a mat or soft cloth, the current NMJL card for each player, and a case or bag for carrying. This suits anyone setting up a home table; many sets include racks.",
+      },
+      {
+        q: "Are bigger tiles better for an American Mahjong set?",
+        a: "Larger tiles are easier to read and to handle, and most players find them more comfortable, but they take more space on the rack and the table. This suits players who want tiles that are easy to read; check that the numbers and symbols are clear.",
+      },
+      {
+        q: "Is a used or vintage mahjong set okay for American Mahjong?",
+        a: "Yes, if you count it first: it needs all 152 tiles, including eight jokers and the Flowers. This suits a buyer looking for good value; some vintage sets have no jokers and would need replacements.",
+      },
+      {
+        q: "Do I need a new NMJL card every year?",
+        a: "Yes, because the hands change each year, so you need the card for the year your group uses. The National Mah Jongg League sells a new card every year, and many classes include one in the fee or ask you to buy your own.",
+      },
+    ],
   },
   "your-first-class-or-open-play": {
     slug: "your-first-class-or-open-play",

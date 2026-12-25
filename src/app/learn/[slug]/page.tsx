@@ -5,6 +5,7 @@ import { LEARN_TOPIC_META, LEARN_TOPICS, type LearnSection } from "@/content/lea
 import { headingId, readingMinutes } from "@/lib/learn-utils";
 import { Diagram } from "@/components/diagrams";
 import { faqJsonLd, type Faq } from "@/lib/faq";
+import { FaqSection } from "@/components/FaqSection";
 
 export function generateStaticParams() {
   return LEARN_TOPIC_META.map(({ slug }) => ({ slug }));
@@ -180,6 +181,8 @@ export default async function LearnTopicPage({
       {topic.sections.map((section, i) => (
         <LearnSectionBlock key={i} section={section} />
       ))}
+
+      {topic.faq && <FaqSection items={topic.faq} />}
 
       <section className="mt-14 border-t border-line pt-8">
         <h2 className="text-2xl font-semibold">Ready to play?</h2>
