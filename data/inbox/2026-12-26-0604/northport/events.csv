@@ -1,0 +1,4 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Beginner Mahj and Pickleball (4 weeks),Northport,NY,2027-02-11,10:00,13:00,Harbor Pickleball (Commack),Mahjongg by Annise,,LESSON,TRUE,,https://mahjbyannise.bamgoodtime.com/events,https://mahjbyannise.bamgoodtime.com/events,2026-12-26,ACTIVE
+Mahj Beginner Lesson (4 weeks),Northport,NY,2027-01-11,16:00,18:00,East Northport (venue name not given),Mahjongg by Annise,,LESSON,TRUE,155,https://mahjbyannise.bamgoodtime.com/events,https://mahjbyannise.bamgoodtime.com/events,2026-12-26,NEEDS_REVIEW
+Supervised Play Mahjongg - Mahj Level 102 (4 weeks),Northport,NY,2027-03-04,18:00,20:00,East Northport (venue name not given),Mahjongg by Annise,,LESSON,FALSE,125,https://mahjbyannise.bamgoodtime.com/events,https://mahjbyannise.bamgoodtime.com/events,2026-12-26,NEEDS_REVIEW
