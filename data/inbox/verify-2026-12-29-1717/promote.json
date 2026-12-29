@@ -1,0 +1,29 @@
+[
+ {
+  "type": "instructor",
+  "slug": "new-york-kane-mahjong-michael-kane",
+  "name": "Kane Mahjong (Michael Kane)",
+  "city": "New York",
+  "state": "NY",
+  "evidence": "A later discovery that surprised him with its depth — joker tiles, the annual NMJL card, and the Charleston's own strategic layer.",
+  "url": "https://kanemahjong.com"
+ },
+ {
+  "type": "club",
+  "slug": "northport-long-island-mahj",
+  "name": "Long Island Mahj",
+  "city": "Northport",
+  "state": "NY",
+  "evidence": "Current NMJL card for use during the lesson",
+  "url": "https://www.longislandmahj.com"
+ },
+ {
+  "type": "club",
+  "slug": "oxford-oxford-mahjong-league",
+  "name": "Oxford Mahjong League",
+  "city": "Oxford",
+  "state": "MS",
+  "evidence": "Approximately 350,000 people in the United States are playing mahjong, according to the National Mah Jongg League, and thanks to two Oxford moms, at least 200 of those players live somewhere in Lafayette County.",
+  "url": "https://www.invitationmag.com/post/mahjong-mania"
+ }
+]
