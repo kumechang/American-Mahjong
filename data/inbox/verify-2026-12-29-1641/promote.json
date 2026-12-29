@@ -1,0 +1,29 @@
+[
+ {
+  "type": "instructor",
+  "slug": "manchester-pat-frazer",
+  "name": "Pat Frazer",
+  "city": "Manchester",
+  "state": "VT",
+  "evidence": "Curious about the timeless game of American Mah Jongg? Join Pat Frazer at the Library for a four-session series designed to teach you the rules, strategies, and fun of this [&hellip;]",
+  "url": "https://www.manchestervermont.com/wp-json/wp/v2/tribe_events/86005"
+ },
+ {
+  "type": "club",
+  "slug": "maplewood-east-metro-mahjong",
+  "name": "East Metro Mahjong",
+  "city": "Maplewood",
+  "state": "MN",
+  "evidence": "Do you want to learn American Mahjong? Have you been wanting to join a table at an event but don't know the basics?",
+  "url": "https://east-metro-mahjong.bamgoodtime.com/events/6972dee6-34ca-4fd0-b1b7-04e3c846cfd1"
+ },
+ {
+  "type": "club",
+  "slug": "maplewood-southern-social-mah-jongg-society",
+  "name": "Southern Social Mah Jongg Society",
+  "city": "Maplewood",
+  "state": "MN",
+  "evidence": "Do you want to learn American Mahjong? Have you been wanting to join a table at an event but don't know the basics?",
+  "url": "https://southernto-social-mah-jongg-society.bamgoodtime.com/events/6972dee6-34ca-4fd0-b1b7-04e3c846cfd1"
+ }
+]
