@@ -1,6 +1,7 @@
 arlington 2026-12-23
 farmingdale 2026-12-18
 haymarket 2026-12-20
+new-bedford 2026-12-29
 opelika 2026-12-23
 springfield 2026-12-21
 tucson 2026-12-19
