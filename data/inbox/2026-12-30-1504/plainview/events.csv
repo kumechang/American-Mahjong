@@ -1,0 +1,6 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Tournament Ready Boot Camp,Plainview,NY,2027-01-10,12:30,16:30,Best Western Premier Plainview,Mah Jongg Mania,,LESSON,FALSE,75,https://mahjonggmania.net/registration,https://mahjonggmania.net/boot-camp,2026-12-31,NEEDS_REVIEW
+Super Six 6 Round Tournament,Plainview,NY,2027-01-17,10:30,16:30,Best Western Premier Plainview,Mah Jongg Mania,,TOURNAMENT,FALSE,65,https://mahjonggmania.net/registration,https://mahjonggmania.net/registration,2026-12-31,NEEDS_REVIEW
+Boot Camp,Plainview,NY,2027-02-28,12:30,16:30,Best Western Premier Plainview,Mah Jongg Mania,,LESSON,FALSE,75,https://mahjonggmania.net/registration,https://mahjonggmania.net/calendar-of-events,2026-12-31,NEEDS_REVIEW
+Super Six 6 Round Tournament,Plainview,NY,2027-03-21,10:30,16:30,Best Western Premier Plainview,Mah Jongg Mania,,TOURNAMENT,FALSE,65,https://mahjonggmania.net/registration,https://mahjonggmania.net/registration,2026-12-31,NEEDS_REVIEW
+Super Six 6 Round Tournament,Plainview,NY,2027-04-11,10:30,16:30,Best Western Premier Plainview,Mah Jongg Mania,,TOURNAMENT,FALSE,65,https://mahjonggmania.net/registration,https://mahjonggmania.net/registration,2026-12-31,NEEDS_REVIEW
