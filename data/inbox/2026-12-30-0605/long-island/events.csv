@@ -1,0 +1,4 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Mah-Jongg Club (South Country Library),Long Island,NY,2026-12-30,10:00,12:00,"South Country Library, Community Room B",South Country Library Mah-Jongg Club,,OPEN_PLAY,FALSE,,,https://southcountry.librarycalendar.com,2026-12-30,NEEDS_REVIEW
+Mah-Jongg Club (South Country Library),Long Island,NY,2027-01-06,10:00,12:00,"South Country Library, Community Room B",South Country Library Mah-Jongg Club,,OPEN_PLAY,FALSE,,,https://southcountry.librarycalendar.com,2026-12-30,NEEDS_REVIEW
+Mah Jongg Beginner Series (4 lessons) (North Merrick Public Library),Long Island,NY,2027-01-06,15:30,,North Merrick Public Library,North Merrick Public Library Mah Jongg Lessons,,LESSON,TRUE,,,https://oazis.app/en/event/mah-jongg-north-merrick,2026-12-30,NEEDS_REVIEW
