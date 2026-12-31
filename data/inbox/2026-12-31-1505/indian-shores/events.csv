@@ -1,0 +1,7 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+Semi-Private Beginner Lesson (American Mahjong),Indian Shores,FL,2027-01-04,11:15,13:30,Kera Pizza Tavern,Mahjong Open Play,,LESSON,TRUE,45,https://mahjongopenplay.com/classes,https://mahjongopenplay.com/classes,2027-01-01,ACTIVE
+Hosted Open Play,Indian Shores,FL,2027-01-06,11:15,13:30,Kera Pizza Tavern,Mahjong Open Play,,OPEN_PLAY,FALSE,20,https://mahjongopenplay.com/book,https://mahjongopenplay.com/book,2027-01-01,ACTIVE
+Semi-Private Beginner Lesson (American Mahjong),Indian Shores,FL,2027-01-11,11:15,13:30,Kera Pizza Tavern,Mahjong Open Play,,LESSON,TRUE,45,https://mahjongopenplay.com/book,https://mahjongopenplay.com/book,2027-01-01,ACTIVE
+Hosted Open Play,Indian Shores,FL,2027-01-13,11:15,13:30,Kera Pizza Tavern,Mahjong Open Play,,OPEN_PLAY,FALSE,20,https://mahjongopenplay.com/book,https://mahjongopenplay.com/book,2027-01-01,ACTIVE
+Hosted Open Play,Indian Shores,FL,2027-01-20,11:15,13:30,Kera Pizza Tavern,Mahjong Open Play,,OPEN_PLAY,FALSE,20,https://mahjongopenplay.com/book,https://mahjongopenplay.com/book,2027-01-01,ACTIVE
+Hosted Open Play,Indian Shores,FL,2027-01-27,11:15,13:30,Kera Pizza Tavern,Mahjong Open Play,,OPEN_PLAY,FALSE,20,https://mahjongopenplay.com/book,https://mahjongopenplay.com/book,2027-01-01,ACTIVE
