@@ -1,0 +1,2 @@
+name,city,state,event_date,start_time,end_time,venue,club_name,instructor_name,event_type,beginner_friendly,price,registration_url,source_url,last_verified_at,status
+New Year’s Open Play,Ipswich,MA,2027-01-01,15:00,,"462 Boston St, Topsfield, Ste 1",Mindfully Mahjong,,OPEN_PLAY,FALSE,,https://mindfullymahjong.bamgoodtime.com/events/6b92b577-038d-4177-b593-7af9fff5ae83,https://mindfullymahjong.bamgoodtime.com/events/6b92b577-038d-4177-b593-7af9fff5ae83,2026-12-31,ACTIVE
